@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">GesKitInfo</string>
+    <string name="splash_title">GesKitInfo</string>
+    <string name="splash_sub">Gestão de empréstimo de equipamentos — DTI/ISPTEC</string>
+    <string name="login_title">Iniciar sessão</string>
+    <string name="login_email">Email institucional</string>
+    <string name="login_password">Palavra-passe</string>
+    <string name="login_enter">Entrar</string>
+    <string name="login_google">Entrar com Google</string>
+    <string name="login_create">Criar conta</string>
+    <string name="login_secure">Ligação segura (TLS)</string>
+    <string name="login_demo">Acesso rápido (demo)</string>
+    <string name="login_as_solicitante">Entrar como Solicitante</string>
+    <string name="login_as_tecnico">Entrar como Técnico</string>
+    <string name="nav_home">Início</string>
+    <string name="nav_pedidos">Pedidos</string>
+    <string name="nav_locais">Locais</string>
+    <string name="nav_perfil">Perfil</string>
+</resources>

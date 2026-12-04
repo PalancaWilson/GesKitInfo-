@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/gk_bg">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="16dp">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:background="@drawable/bg_gradient_header"
+            android:orientation="vertical"
+            android:padding="20dp">
+
+            <TextView
+                android:id="@+id/tvGreeting"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Olá"
+                android:textColor="@android:color/white"
+                android:textSize="20sp"
+                android:textStyle="bold" />
+        </LinearLayout>
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:text="Avisos"
+            android:textStyle="bold"
+            android:textColor="@color/gk_text" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:background="#FFF7ED"
+            android:padding="12dp"
+            android:text="Tem pedidos PENDENTES com prazo de devolução. Verifique em Pedidos."
+            android:textColor="#9A3412" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:text="Ações"
+            android:textStyle="bold"
+            android:textColor="@color/gk_text" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnLevantar"
+            android:layout_width="match_parent"
+            android:layout_height="52dp"
+            android:layout_marginTop="8dp"
+            android:text="Levantar equipamento"
+            android:backgroundTint="@color/gk_primary" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnDevolver"
+            android:layout_width="match_parent"
+            android:layout_height="52dp"
+            android:layout_marginTop="8dp"
+            android:text="Devolver equipamento"
+            android:backgroundTint="@color/gk_secondary" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnRepassar"
+            android:layout_width="match_parent"
+            android:layout_height="52dp"
+            android:layout_marginTop="8dp"
+            android:text="Repassar pedido" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnReceberRepasse"
+            android:layout_width="match_parent"
+            android:layout_height="52dp"
+            android:layout_marginTop="8dp"
+            android:text="Receber repasse" />
+    </LinearLayout>
+</ScrollView>

@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="black">#FF000000</color>
+    <color name="white">#FFFFFFFF</color>
+    <color name="gk_primary">#2563EB</color>
+    <color name="gk_primary_end">#7C3AED</color>
+    <color name="gk_secondary">#14B8A6</color>
+    <color name="gk_accent">#F59E0B</color>
+    <color name="gk_bg">#F5F7FB</color>
+    <color name="gk_surface">#FFFFFFFF</color>
+    <color name="gk_text">#1E293B</color>
+    <color name="gk_muted">#64748B</color>
+    <color name="gk_pendente">#F97316</color>
+    <color name="gk_devolvido">#22C55E</color>
+    <color name="gk_repassado">#3B82F6</color>
+    <color name="gk_arquivado">#94A3B8</color>
+    <color name="gk_atrasada">#EF4444</color>
+    <color name="gk_normal">#22C55E</color>
+</resources>

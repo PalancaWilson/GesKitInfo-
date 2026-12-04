@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <style name="Base.Theme.GesKitInfo" parent="Theme.Material3.Light.NoActionBar">
+        <item name="colorPrimary">@color/gk_primary</item>
+        <item name="colorSecondary">@color/gk_secondary</item>
+        <item name="android:statusBarColor">@color/gk_primary</item>
+        <item name="android:windowBackground">@color/gk_bg</item>
+    </style>
+    <style name="Theme.GesKitInfo" parent="Base.Theme.GesKitInfo" />
+</resources>
