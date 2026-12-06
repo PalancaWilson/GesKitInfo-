@@ -8,9 +8,9 @@ import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
 
-import com.google.android.material.button.MaterialButton;
 import com.google.android.material.textfield.TextInputEditText;
-import com.palancawilson.geskitinfo.store.AppState;
+import com.palancawilson.geskitinfo.data.User;
+import com.palancawilson.geskitinfo.data.repository.Repositories;
 
 public class LoginActivity extends AppCompatActivity {
     @Override
@@ -30,26 +30,39 @@ public class LoginActivity extends AppCompatActivity {
                 tvError.setVisibility(View.VISIBLE);
                 return;
             }
+            User u = Repositories.get().findUserByEmail(email);
+            if (u == null || !pass.equals(u.password)) {
+                tvError.setText("Credenciais inválidas. Verifique o email e a palavra-passe.");
+                tvError.setVisibility(View.VISIBLE);
+                return;
+            }
             tvError.setVisibility(View.GONE);
-            Toast.makeText(this, "Simulação: login aceite", Toast.LENGTH_SHORT).show();
+            Repositories.get().setCurrentUser(u);
+            openMain();
         });
 
         findViewById(R.id.btnGoogle).setOnClickListener(v ->
-                Toast.makeText(this, "Simulação: Entrar com Google", Toast.LENGTH_SHORT).show());
+                startActivity(new Intent(this, EscolhaPerfilActivity.class)));
 
         findViewById(R.id.btnDemoSolicitante).setOnClickListener(v -> {
-            AppState.get().currentUser = AppState.get().users.get(0); // Maria
-            startActivity(new Intent(this, MainActivity.class));
-            finish();
+            Repositories.get().setCurrentUser(Repositories.get().getUsers().get(0)); // Maria
+            openMain();
         });
 
         findViewById(R.id.btnDemoTecnico).setOnClickListener(v -> {
-            AppState.get().currentUser = AppState.get().users.get(2); // João
-            startActivity(new Intent(this, MainActivity.class));
-            finish();
+            Repositories.get().setCurrentUser(Repositories.get().findUserByEmail("joao.pedro@isptec.co.ao"));
+            openMain();
         });
 
         findViewById(R.id.tvGoRegister).setOnClickListener(v ->
-                Toast.makeText(this, "Registo (simulado) — Nome de utilizador já existe (exemplo)", Toast.LENGTH_LONG).show());
+                startActivity(new Intent(this, RegisterActivity.class)));
+
+        findViewById(R.id.tvForgot).setOnClickListener(v ->
+                Toast.makeText(this, "Recuperação de palavra-passe (simulada). Contacte o DTI.", Toast.LENGTH_SHORT).show());
+    }
+
+    private void openMain() {
+        startActivity(new Intent(this, MainActivity.class));
+        finish();
     }
 }

@@ -2,9 +2,16 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
     <style name="Base.Theme.GesKitInfo" parent="Theme.Material3.Light.NoActionBar">
         <item name="colorPrimary">@color/gk_primary</item>
+        <item name="colorOnPrimary">@color/white</item>
         <item name="colorSecondary">@color/gk_secondary</item>
-        <item name="android:statusBarColor">@color/gk_primary</item>
+        <item name="colorSurface">@color/gk_surface</item>
+        <item name="android:colorBackground">@color/gk_bg</item>
+        <item name="android:statusBarColor">@color/gk_bg</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:navigationBarColor">@color/white</item>
+        <item name="android:windowLightNavigationBar">true</item>
         <item name="android:windowBackground">@color/gk_bg</item>
+        <item name="android:fontFamily">sans-serif</item>
     </style>
     <style name="Theme.GesKitInfo" parent="Base.Theme.GesKitInfo" />
 </resources>

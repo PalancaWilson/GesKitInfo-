@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/gk_bg"
+    android:orientation="vertical">
+
+    <include layout="@layout/view_toolbar" />
+
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="match_parent">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:padding="20dp">
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Registe um novo empréstimo e leia o código de cada equipamento."
+                android:textColor="@color/gk_muted"
+                android:textSize="14sp" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:text="Solicitante"
+                android:textStyle="bold"
+                android:textColor="@color/gk_text" />
+
+            <CheckBox
+                android:id="@+id/cbSelfLoan"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Levantar em meu nome (técnico)" />
+
+            <Spinner
+                android:id="@+id/spinnerRequester"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:minHeight="48dp" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:text="Equipamentos"
+                android:textStyle="bold"
+                android:textColor="@color/gk_text" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnScanEquipment"
+                android:layout_width="match_parent"
+                android:layout_height="52dp"
+                android:layout_marginTop="8dp"
+                android:text="Ler código do equipamento"
+                android:backgroundTint="@color/gk_primary" />
+
+            <LinearLayout
+                android:id="@+id/listNewPedidoEquip"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:orientation="vertical" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:text="Local de levantamento/devolução"
+                android:textStyle="bold"
+                android:textColor="@color/gk_text" />
+
+            <Spinner
+                android:id="@+id/spinnerLoanLocation"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:minHeight="48dp" />
+
+            <TextView
+                android:id="@+id/tvLoanDeadline"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:background="#EFF6FF"
+                android:padding="12dp"
+                android:textColor="#1D4ED8" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnRegisterRequest"
+                android:layout_width="match_parent"
+                android:layout_height="52dp"
+                android:layout_marginTop="16dp"
+                android:text="Registar levantamento"
+                android:backgroundTint="@color/gk_secondary" />
+        </LinearLayout>
+    </ScrollView>
+</LinearLayout>

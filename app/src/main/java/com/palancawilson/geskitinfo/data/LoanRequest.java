@@ -16,9 +16,20 @@ public class LoanRequest {
     public Status status;
     public boolean atrasada;
     public final List<RequestItem> items = new ArrayList<>();
+    public final List<String> events = new ArrayList<>();
     public String returnAt;
     public String receivedBy;
     public String locationNote;
+
+    // Levantamento
+    public String pickupAt;
+
+    // Repasse
+    public String forwardingCode;
+    public String forwardedToName;
+    public String forwardedToEmail;
+    public String forwardedAt;
+    public String forwardMode; // ONLINE / OFFLINE
 
     public LoanRequest(String code, String requesterName, String requesterEmail, String department,
                        String technicianName, String createdAt, String returnDeadline, Status status, boolean atrasada) {
@@ -32,5 +43,13 @@ public class LoanRequest {
         this.status = status;
         this.atrasada = atrasada;
         this.locationNote = "DTI/ISPTEC";
+    }
+
+    public void addEvent(String description) {
+        events.add(description);
+    }
+
+    public boolean isPending() {
+        return status == Status.PENDENTE || status == Status.REPASSADO;
     }
 }

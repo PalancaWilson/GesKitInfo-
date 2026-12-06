@@ -2,18 +2,39 @@
 <resources>
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
-    <color name="gk_primary">#2563EB</color>
-    <color name="gk_primary_end">#7C3AED</color>
-    <color name="gk_secondary">#14B8A6</color>
+
+    <!-- Brand -->
+    <color name="gk_primary">#0F3D8C</color>
+    <color name="gk_primary_end">#2A56A0</color>
+    <color name="gk_primary_dark">#0B2E6B</color>
+    <color name="gk_secondary">#1D4ED8</color>
     <color name="gk_accent">#F59E0B</color>
-    <color name="gk_bg">#F5F7FB</color>
+
+    <!-- Surfaces -->
+    <color name="gk_bg">#F4F6FA</color>
     <color name="gk_surface">#FFFFFFFF</color>
-    <color name="gk_text">#1E293B</color>
-    <color name="gk_muted">#64748B</color>
-    <color name="gk_pendente">#F97316</color>
-    <color name="gk_devolvido">#22C55E</color>
-    <color name="gk_repassado">#3B82F6</color>
-    <color name="gk_arquivado">#94A3B8</color>
-    <color name="gk_atrasada">#EF4444</color>
-    <color name="gk_normal">#22C55E</color>
+    <color name="gk_light_blue">#E8EEFB</color>
+    <color name="gk_border">#E5E7EB</color>
+
+    <!-- Text -->
+    <color name="gk_text">#111827</color>
+    <color name="gk_muted">#6B7280</color>
+    <color name="gk_subtle">#9CA3AF</color>
+    <color name="gk_dark">#0B1220</color>
+
+    <!-- Status foreground -->
+    <color name="gk_pendente">#B45309</color>
+    <color name="gk_devolvido">#15803D</color>
+    <color name="gk_repassado">#1D4ED8</color>
+    <color name="gk_arquivado">#6B7280</color>
+    <color name="gk_atrasada">#DC2626</color>
+    <color name="gk_normal">#15803D</color>
+
+    <!-- Status backgrounds -->
+    <color name="gk_pendente_bg">#FEF3C7</color>
+    <color name="gk_devolvido_bg">#DCFCE7</color>
+    <color name="gk_repassado_bg">#DBEAFE</color>
+    <color name="gk_arquivado_bg">#E5E7EB</color>
+    <color name="gk_atrasada_bg">#FEE2E2</color>
+    <color name="gk_normal_bg">#DCFCE7</color>
 </resources>
