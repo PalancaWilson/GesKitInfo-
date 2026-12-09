@@ -17,10 +17,21 @@
             android:orientation="vertical"
             android:padding="20dp">
 
+            <ImageView
+                android:id="@+id/imgEquipImagem"
+                android:layout_width="match_parent"
+                android:layout_height="180dp"
+                android:background="@drawable/bg_card"
+                android:contentDescription="Imagem do equipamento"
+                android:padding="12dp"
+                android:scaleType="centerInside"
+                android:src="@drawable/ic_equipamento" />
+
             <TextView
                 android:id="@+id/tvEquipName"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
                 android:textColor="@color/gk_text"
                 android:textSize="22sp"
                 android:textStyle="bold" />

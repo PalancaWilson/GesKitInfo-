@@ -12,31 +12,33 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.GesKitInfo">
         <activity
-            android:name=".SplashActivity"
+            android:name="com.palancawilson.geskitinfo.ui.auth.AtividadeAbertura"
             android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
-        <activity android:name=".LoginActivity" android:exported="false" />
-        <activity android:name=".EscolhaPerfilActivity" android:exported="false" />
-        <activity android:name=".RegisterActivity" android:exported="false" android:windowSoftInputMode="adjustResize" />
-        <activity android:name=".MainActivity" android:exported="false" android:windowSoftInputMode="adjustResize" />
-        <activity android:name=".ResultadoActivity" android:exported="false" />
-        <activity android:name=".ScannerActivity" android:exported="false" android:windowSoftInputMode="adjustResize" />
-        <activity android:name=".EquipmentDetailActivity" android:exported="false" />
-        <activity android:name=".RequestDetailActivity" android:exported="false" />
-        <activity android:name=".LevantarActivity" android:exported="false" />
-        <activity android:name=".DevolverActivity" android:exported="false" />
-        <activity android:name=".RepassarActivity" android:exported="false" />
-        <activity android:name=".ReceberRepasseActivity" android:exported="false" />
-        <activity android:name=".NovoPedidoActivity" android:exported="false" />
-        <activity android:name=".ReverPedidoActivity" android:exported="false" />
-        <activity android:name=".QrPedidoActivity" android:exported="false" />
-        <activity android:name=".ReceberDevolucaoActivity" android:exported="false" />
-        <activity android:name=".NotificacoesActivity" android:exported="false" />
-        <activity android:name=".LocalAtualizadoActivity" android:exported="false" />
+        <activity android:name="com.palancawilson.geskitinfo.ui.auth.AtividadeEntrada" android:exported="false" />
+        <activity android:name="com.palancawilson.geskitinfo.ui.auth.AtividadeEscolhaPerfil" android:exported="false" />
+        <activity android:name="com.palancawilson.geskitinfo.ui.auth.AtividadeRegisto" android:exported="false" android:windowSoftInputMode="adjustResize" />
+        <activity android:name="com.palancawilson.geskitinfo.ui.main.AtividadePrincipal" android:exported="false" android:windowSoftInputMode="adjustResize" />
+        <activity android:name="com.palancawilson.geskitinfo.ui.common.AtividadeResultado" android:exported="false" />
+        <activity android:name="com.palancawilson.geskitinfo.ui.common.AtividadeLeitorCodigo" android:exported="false" android:windowSoftInputMode="adjustResize" />
+        <activity android:name="com.palancawilson.geskitinfo.ui.equipamentos.AtividadeDetalheEquipamento" android:exported="false" />
+        <activity android:name="com.palancawilson.geskitinfo.ui.equipamentos.AtividadeAdicionarEquipamento" android:exported="false" android:windowSoftInputMode="adjustResize" />
+        <activity android:name="com.palancawilson.geskitinfo.ui.pedidos.AtividadeDetalhePedido" android:exported="false" />
+        <activity android:name="com.palancawilson.geskitinfo.ui.equipamentos.AtividadeLevantamento" android:exported="false" />
+        <activity android:name="com.palancawilson.geskitinfo.ui.equipamentos.AtividadeDevolucao" android:exported="false" />
+        <activity android:name="com.palancawilson.geskitinfo.ui.repasse.AtividadeRepasse" android:exported="false" />
+        <activity android:name="com.palancawilson.geskitinfo.ui.repasse.AtividadeReceberRepasse" android:exported="false" />
+        <activity android:name="com.palancawilson.geskitinfo.ui.pedidos.AtividadeNovoPedido" android:exported="false" />
+        <activity android:name="com.palancawilson.geskitinfo.ui.pedidos.AtividadeReverPedido" android:exported="false" />
+        <activity android:name="com.palancawilson.geskitinfo.ui.pedidos.AtividadeQrPedido" android:exported="false" />
+        <activity android:name="com.palancawilson.geskitinfo.ui.equipamentos.AtividadeReceberDevolucao" android:exported="false" />
+        <activity android:name="com.palancawilson.geskitinfo.ui.notificacoes.AtividadeNotificacoes" android:exported="false" />
+        <activity android:name="com.palancawilson.geskitinfo.ui.locais.AtividadeLocalAtualizado" android:exported="false" />
+        <activity android:name="com.palancawilson.geskitinfo.ui.locais.AtividadeDetalheLocal" android:exported="false" />
     </application>
 
 </manifest>
