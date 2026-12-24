@@ -53,8 +53,8 @@ public class FragmentoRegisto extends Fragment {
         raiz.findViewById(R.id.btnRegister).setOnClickListener(v -> {
             String nome = texto(campoNome);
             String email = texto(campoEmail);
-            String senha = texto(campoSenha);
-            String confirmacao = texto(campoConfirmacao);
+            String senha = campoSenha.getText() != null ? campoSenha.getText().toString() : "";
+            String confirmacao = campoConfirmacao.getText() != null ? campoConfirmacao.getText().toString() : "";
             String departamento = seletor.getSelectedItem() != null ? seletor.getSelectedItem().toString() : "";
             modeloVisao.registar(nome, email, senha, confirmacao, departamento);
         });

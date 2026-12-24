@@ -6,6 +6,7 @@ import androidx.lifecycle.ViewModel;
 
 import com.palancawilson.geskitinfo.data.model.Utilizador;
 import com.palancawilson.geskitinfo.data.repository.Repositorios;
+import com.palancawilson.geskitinfo.util.ValidacaoCredenciais;
 
 /** ViewModel do ecrã de entrada (login). */
 public class ModeloVisaoEntrada extends ViewModel {
@@ -23,13 +24,19 @@ public class ModeloVisaoEntrada extends ViewModel {
 
     /** Valida as credenciais e inicia sessão, publicando o resultado no estado. */
     public void autenticar(String email, String palavraPasse) {
-        if (email == null || email.isEmpty() || palavraPasse == null || palavraPasse.isEmpty()) {
+        String emailNormalizado = email == null ? "" : email.trim();
+        String senha = palavraPasse == null ? "" : palavraPasse;
+        if (emailNormalizado.isEmpty() || senha.isEmpty()) {
             estadoUi.setValue(new EstadoAutenticacao(false, "Preencha email e palavra-passe."));
+            return;
+        }
+        if (!ValidacaoCredenciais.emailValido(emailNormalizado)) {
+            estadoUi.setValue(new EstadoAutenticacao(false, ValidacaoCredenciais.MENSAGEM_EMAIL));
             return;
         }
         new Thread(() -> {
             try {
-                Utilizador utilizador = Repositorios.get().login(email.trim(), palavraPasse);
+                Utilizador utilizador = Repositorios.get().login(emailNormalizado, senha);
                 if (utilizador == null) {
                     estadoUi.postValue(new EstadoAutenticacao(false,
                             "Credenciais inválidas. Verifique o email e a palavra-passe."));
@@ -64,13 +71,18 @@ public class ModeloVisaoEntrada extends ViewModel {
 
     /** Solicita a recuperação de palavra-passe ao servidor. */
     public void recuperarPalavraPasse(String email) {
-        if (email == null || email.trim().isEmpty()) {
-            mensagemRecuperacao.setValue("Indique o seu email.");
+        String emailNormalizado = email == null ? "" : email.trim();
+        if (emailNormalizado.isEmpty()) {
+            mensagemRecuperacao.setValue("Indique o seu email institucional.");
+            return;
+        }
+        if (!ValidacaoCredenciais.emailValido(emailNormalizado)) {
+            mensagemRecuperacao.setValue(ValidacaoCredenciais.MENSAGEM_EMAIL);
             return;
         }
         new Thread(() -> {
             try {
-                Repositorios.get().recuperarPalavraPasse(email.trim());
+                Repositorios.get().recuperarPalavraPasse(emailNormalizado);
                 mensagemRecuperacao.postValue("Se o email existir, foi enviado um link de recuperação.");
             } catch (RuntimeException e) {
                 mensagemRecuperacao.postValue(

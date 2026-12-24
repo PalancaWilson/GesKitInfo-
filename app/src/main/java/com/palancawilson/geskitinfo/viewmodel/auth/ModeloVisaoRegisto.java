@@ -6,6 +6,7 @@ import androidx.lifecycle.ViewModel;
 
 import com.palancawilson.geskitinfo.data.model.Utilizador;
 import com.palancawilson.geskitinfo.data.repository.Repositorios;
+import com.palancawilson.geskitinfo.util.ValidacaoCredenciais;
 
 import java.util.List;
 
@@ -45,25 +46,34 @@ public class ModeloVisaoRegisto extends ViewModel {
     /** Valida e efetua o registo, publicando o resultado no estado. */
     public void registar(String nome, String email, String palavraPasse, String confirmacao,
                          String departamento) {
-        if (nome.isEmpty() || email.isEmpty() || palavraPasse.isEmpty()) {
-            estadoUi.setValue(new EstadoAutenticacao(false, "Preencha nome, email e palavra-passe."));
+        String nomeLimpo = nome == null ? "" : nome.trim();
+        String emailNormalizado = email == null ? "" : email.trim().toLowerCase();
+        String senha = palavraPasse == null ? "" : palavraPasse;
+        String confirmacaoSenha = confirmacao == null ? "" : confirmacao;
+        String departamentoLimpo = departamento == null ? "" : departamento.trim();
+        if (nomeLimpo.isEmpty() || emailNormalizado.isEmpty() || senha.isEmpty() || departamentoLimpo.isEmpty()) {
+            estadoUi.setValue(new EstadoAutenticacao(false, "Preencha todos os campos."));
             return;
         }
-        if (!email.contains("@")) {
-            estadoUi.setValue(new EstadoAutenticacao(false, "Introduza um email válido."));
+        if (!ValidacaoCredenciais.emailValido(emailNormalizado)) {
+            estadoUi.setValue(new EstadoAutenticacao(false, ValidacaoCredenciais.MENSAGEM_EMAIL));
             return;
         }
-        if (!palavraPasse.equals(confirmacao)) {
+        if (!ValidacaoCredenciais.palavraPasseForte(senha)) {
+            estadoUi.setValue(new EstadoAutenticacao(false, ValidacaoCredenciais.MENSAGEM_PALAVRA_PASSE));
+            return;
+        }
+        if (!senha.equals(confirmacaoSenha)) {
             estadoUi.setValue(new EstadoAutenticacao(false, "As palavras-passe não coincidem."));
             return;
         }
         new Thread(() -> {
             try {
-                if (Repositorios.get().emailExists(email.trim())) {
+                if (Repositorios.get().emailExists(emailNormalizado)) {
                     estadoUi.postValue(new EstadoAutenticacao(false, "Este email já está registado."));
                     return;
                 }
-                Utilizador utilizador = Repositorios.get().addUser(nome.trim(), email.trim(), departamento, palavraPasse);
+                Utilizador utilizador = Repositorios.get().addUser(nomeLimpo, emailNormalizado, departamentoLimpo, senha);
                 Repositorios.get().setCurrentUser(utilizador);
                 Repositorios.get().addNotification("Conta criada para " + nome + " (" + departamento + ").");
                 estadoUi.postValue(new EstadoAutenticacao(true, "Registo efectuado com sucesso."));

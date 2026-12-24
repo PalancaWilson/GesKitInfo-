@@ -7,6 +7,7 @@ import androidx.lifecycle.ViewModel;
 import com.palancawilson.geskitinfo.data.model.PedidoEmprestimo;
 import com.palancawilson.geskitinfo.data.model.Utilizador;
 import com.palancawilson.geskitinfo.data.repository.Repositorios;
+import com.palancawilson.geskitinfo.util.ValidacaoCredenciais;
 
 import java.util.List;
 
@@ -16,8 +17,6 @@ import java.util.List;
  * <p>Calcula os dados apresentados e concentra as ações de sessão e de alteração de palavra-passe.</p>
  */
 public class ModeloVisaoPerfil extends ViewModel {
-
-    private static final int TAMANHO_MINIMO_PALAVRA_PASSE = 4;
 
     private final MutableLiveData<EstadoPerfil> estadoUi = new MutableLiveData<>();
 
@@ -46,13 +45,12 @@ public class ModeloVisaoPerfil extends ViewModel {
         return Repositorios.get().atualizarPerfil(nome.trim(), departamento.trim());
     }
 
-    /** Altera a palavra-passe no servidor após validar a atual e o tamanho mínimo. */
+    /** Altera a palavra-passe no servidor após validar a política de segurança. */
     public boolean alterarPalavraPasse(String palavraPasseAtual, String novaPalavraPasse) {
         if (Repositorios.get().getCurrentUser() == null) return false;
-        String valor = novaPalavraPasse == null ? "" : novaPalavraPasse.trim();
-        if (valor.length() < TAMANHO_MINIMO_PALAVRA_PASSE) return false;
-        return Repositorios.get().alterarPalavraPasse(
-                palavraPasseAtual == null ? "" : palavraPasseAtual, valor);
+        if (palavraPasseAtual == null || palavraPasseAtual.isEmpty()) return false;
+        if (!ValidacaoCredenciais.palavraPasseForte(novaPalavraPasse)) return false;
+        return Repositorios.get().alterarPalavraPasse(palavraPasseAtual, novaPalavraPasse);
     }
 
     private EstadoPerfil construirEstado() {

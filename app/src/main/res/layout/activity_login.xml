@@ -139,7 +139,7 @@
             android:layout_width="match_parent"
             android:layout_height="52dp"
             android:layout_marginTop="16dp"
-            android:text="Continuar com Google (simulado)" />
+            android:text="Continuar com Google" />
 
         <TextView
             android:id="@+id/tvGoRegister"

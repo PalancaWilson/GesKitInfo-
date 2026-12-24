@@ -20,6 +20,7 @@ import androidx.lifecycle.ViewModelProvider;
 import androidx.navigation.fragment.NavHostFragment;
 
 import com.palancawilson.geskitinfo.R;
+import com.palancawilson.geskitinfo.util.ValidacaoCredenciais;
 import com.palancawilson.geskitinfo.viewmodel.perfil.EstadoPerfil;
 import com.palancawilson.geskitinfo.viewmodel.perfil.ModeloVisaoPerfil;
 
@@ -159,7 +160,8 @@ public class FragmentoPerfil extends Fragment {
                         boolean aceite = modeloVisao.alterarPalavraPasse(
                                 campoAtual.getText().toString(), campoNova.getText().toString());
                         if (!aceite) {
-                            Toast.makeText(getContext(), "Mínimo de 4 caracteres.", Toast.LENGTH_SHORT).show();
+                            Toast.makeText(getContext(), ValidacaoCredenciais.MENSAGEM_PALAVRA_PASSE,
+                                    Toast.LENGTH_LONG).show();
                             return;
                         }
                         Toast.makeText(getContext(),

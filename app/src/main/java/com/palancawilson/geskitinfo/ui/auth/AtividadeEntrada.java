@@ -36,7 +36,7 @@ public class AtividadeEntrada extends AppCompatActivity {
 
         findViewById(R.id.btnLogin).setOnClickListener(v -> {
             String email = campoEmail.getText() != null ? campoEmail.getText().toString().trim() : "";
-            String senha = campoSenha.getText() != null ? campoSenha.getText().toString().trim() : "";
+            String senha = campoSenha.getText() != null ? campoSenha.getText().toString() : "";
             modeloVisao.autenticar(email, senha);
         });
 
