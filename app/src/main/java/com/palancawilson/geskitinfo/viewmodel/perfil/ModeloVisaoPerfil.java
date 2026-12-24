@@ -25,6 +25,10 @@ public class ModeloVisaoPerfil extends ViewModel {
         return estadoUi;
     }
 
+    public List<String> obterDepartamentos() {
+        return Repositorios.get().getDepartments();
+    }
+
     /** Recalcula o estado a partir do repositório (chamar em onResume para refletir alterações). */
     public void atualizar() {
         estadoUi.setValue(construirEstado());
@@ -32,27 +36,29 @@ public class ModeloVisaoPerfil extends ViewModel {
 
     /** Termina a sessão do utilizador atual. */
     public void terminarSessao() {
-        Repositorios.get().setCurrentUser(null);
+        Repositorios.get().logout();
     }
 
-    /**
-     * Altera a palavra-passe do utilizador atual, se tiver o tamanho mínimo.
-     *
-     * @return {@code true} se a alteração foi aceite, {@code false} caso a palavra-passe seja curta.
-     */
-    public boolean alterarPalavraPasse(String novaPalavraPasse) {
-        Utilizador utilizador = Repositorios.get().getCurrentUser();
-        if (utilizador == null) return false;
+    /** Actualiza nome e departamento do utilizador autenticado no servidor. */
+    public boolean atualizarPerfil(String nome, String departamento) {
+        if (Repositorios.get().getCurrentUser() == null) return false;
+        if (nome == null || nome.trim().isEmpty() || departamento == null || departamento.trim().isEmpty()) return false;
+        return Repositorios.get().atualizarPerfil(nome.trim(), departamento.trim());
+    }
+
+    /** Altera a palavra-passe no servidor após validar a atual e o tamanho mínimo. */
+    public boolean alterarPalavraPasse(String palavraPasseAtual, String novaPalavraPasse) {
+        if (Repositorios.get().getCurrentUser() == null) return false;
         String valor = novaPalavraPasse == null ? "" : novaPalavraPasse.trim();
         if (valor.length() < TAMANHO_MINIMO_PALAVRA_PASSE) return false;
-        utilizador.palavraPasse = valor;
-        return true;
+        return Repositorios.get().alterarPalavraPasse(
+                palavraPasseAtual == null ? "" : palavraPasseAtual, valor);
     }
 
     private EstadoPerfil construirEstado() {
         Utilizador utilizador = Repositorios.get().getCurrentUser();
         if (utilizador == null) {
-            return new EstadoPerfil(false, "", "", "", "", 0, 0, 0);
+            return new EstadoPerfil(false, "", "", "", "", "", 0, 0, 0);
         }
 
         String textoPapel = utilizador.papel == Utilizador.Papel.TECNICO
@@ -71,7 +77,7 @@ public class ModeloVisaoPerfil extends ViewModel {
         }
 
         return new EstadoPerfil(true, iniciais(utilizador.nome), utilizador.nome, utilizador.email,
-                textoPapel, pedidos.size(), pendentes, devolvidos);
+                utilizador.departamento, textoPapel, pedidos.size(), pendentes, devolvidos);
     }
 
     private String iniciais(String nome) {

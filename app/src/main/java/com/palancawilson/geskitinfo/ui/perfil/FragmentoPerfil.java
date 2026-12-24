@@ -1,12 +1,14 @@
 package com.palancawilson.geskitinfo.ui.perfil;
 
-import android.content.Intent;
 import android.os.Bundle;
 import android.text.InputType;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.ArrayAdapter;
 import android.widget.EditText;
+import android.widget.LinearLayout;
+import android.widget.Spinner;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -15,18 +17,16 @@ import androidx.annotation.Nullable;
 import androidx.appcompat.app.AlertDialog;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
+import androidx.navigation.fragment.NavHostFragment;
 
 import com.palancawilson.geskitinfo.R;
-import com.palancawilson.geskitinfo.ui.auth.AtividadeEntrada;
-import com.palancawilson.geskitinfo.ui.notificacoes.AtividadeNotificacoes;
 import com.palancawilson.geskitinfo.viewmodel.perfil.EstadoPerfil;
 import com.palancawilson.geskitinfo.viewmodel.perfil.ModeloVisaoPerfil;
 
-/**
- * Perfil do utilizador, estatísticas e terminar sessão.
- */
+/** Perfil do utilizador, estatísticas e terminar sessão. */
 public class FragmentoPerfil extends Fragment {
 
+    private View raiz;
     private ModeloVisaoPerfil modeloVisao;
 
     @Nullable
@@ -43,28 +43,26 @@ public class FragmentoPerfil extends Fragment {
 
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
-        super.onViewCreated(view, savedInstanceState);
+        this.raiz = view;
 
         modeloVisao = new ViewModelProvider(this).get(ModeloVisaoPerfil.class);
 
-        view.findViewById(R.id.rowEditPerfil).setOnClickListener(v ->
-                Toast.makeText(getContext(), "Edição de perfil (simulada).", Toast.LENGTH_SHORT).show());
-        view.findViewById(R.id.rowAlterarPassword).setOnClickListener(v -> alterarPalavraPasse());
-        view.findViewById(R.id.rowLembretes).setOnClickListener(v ->
-                startActivity(new Intent(getActivity(), AtividadeNotificacoes.class)));
-        view.findViewById(R.id.rowSobre).setOnClickListener(v -> new AlertDialog.Builder(requireContext())
+        raiz.findViewById(R.id.rowEditPerfil).setOnClickListener(v -> editarPerfil());
+        raiz.findViewById(R.id.rowAlterarPassword).setOnClickListener(v -> alterarPalavraPasse());
+        raiz.findViewById(R.id.rowLembretes).setOnClickListener(v ->
+                NavHostFragment.findNavController(this).navigate(R.id.action_global_notificacoes));
+        raiz.findViewById(R.id.rowSobre).setOnClickListener(v -> new AlertDialog.Builder(requireContext())
                 .setTitle("Sobre o GesKitInfo")
                 .setMessage("GesKitInfo · Gestão de empréstimo de equipamentos informáticos do ISPTEC.\n\n"
-                        + "Versão 1.0 — protótipo académico (dados simulados).")
+                        + "Versão 1.0 — ligado ao servidor GesKitInfo.")
                 .setPositiveButton("Fechar", null)
                 .show());
-        view.findViewById(R.id.rowLogout).setOnClickListener(v -> new AlertDialog.Builder(requireContext())
+        raiz.findViewById(R.id.rowLogout).setOnClickListener(v -> new AlertDialog.Builder(requireContext())
                 .setTitle("Terminar sessão")
                 .setMessage("Deseja terminar a sessão?")
                 .setPositiveButton("Sim", (d, w) -> {
                     modeloVisao.terminarSessao();
-                    startActivity(new Intent(getActivity(), AtividadeEntrada.class));
-                    requireActivity().finish();
+                    NavHostFragment.findNavController(this).navigate(R.id.action_global_login);
                 })
                 .setNegativeButton("Não", null)
                 .show());
@@ -77,30 +75,103 @@ public class FragmentoPerfil extends Fragment {
         View view = getView();
         if (view == null || !estado.temUtilizador) return;
 
-        ((TextView) view.findViewById(R.id.tvAvatar)).setText(estado.iniciais);
-        ((TextView) view.findViewById(R.id.tvProfileName)).setText(estado.nome);
-        ((TextView) view.findViewById(R.id.tvProfileEmail)).setText(estado.email);
-        ((TextView) view.findViewById(R.id.tvProfileRole)).setText(estado.textoPapel);
+        ((TextView) raiz.findViewById(R.id.tvAvatar)).setText(estado.iniciais);
+        ((TextView) raiz.findViewById(R.id.tvProfileName)).setText(estado.nome);
+        ((TextView) raiz.findViewById(R.id.tvProfileEmail)).setText(estado.email);
+        ((TextView) raiz.findViewById(R.id.tvProfileRole)).setText(estado.textoPapel);
 
-        ((TextView) view.findViewById(R.id.tvStatPedidos)).setText(String.valueOf(estado.totalPedidos));
-        ((TextView) view.findViewById(R.id.tvStatPendentes)).setText(String.valueOf(estado.totalPendentes));
-        ((TextView) view.findViewById(R.id.tvStatDevolvidos)).setText(String.valueOf(estado.totalDevolvidos));
+        ((TextView) raiz.findViewById(R.id.tvStatPedidos)).setText(String.valueOf(estado.totalPedidos));
+        ((TextView) raiz.findViewById(R.id.tvStatPendentes)).setText(String.valueOf(estado.totalPendentes));
+        ((TextView) raiz.findViewById(R.id.tvStatDevolvidos)).setText(String.valueOf(estado.totalDevolvidos));
+    }
+
+    private void editarPerfil() {
+        EstadoPerfil estado = modeloVisao.obterEstado().getValue();
+        if (estado == null || !estado.temUtilizador) return;
+
+        int margem = Math.round(16 * getResources().getDisplayMetrics().density);
+        LinearLayout painel = new LinearLayout(requireContext());
+        painel.setOrientation(LinearLayout.VERTICAL);
+        painel.setPadding(margem, margem, margem, 0);
+
+        EditText campoNome = new EditText(requireContext());
+        campoNome.setHint("Nome");
+        campoNome.setText(estado.nome);
+        painel.addView(campoNome);
+
+        Spinner seletor = new Spinner(requireContext());
+        ArrayAdapter<String> adaptador = new ArrayAdapter<>(requireContext(),
+                android.R.layout.simple_spinner_item, modeloVisao.obterDepartamentos());
+        adaptador.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
+        seletor.setAdapter(adaptador);
+        for (int i = 0; i < adaptador.getCount(); i++) {
+            if (adaptador.getItem(i).equalsIgnoreCase(estado.departamento)) {
+                seletor.setSelection(i);
+                break;
+            }
+        }
+        painel.addView(seletor);
+
+        new AlertDialog.Builder(requireContext())
+                .setTitle("Editar perfil")
+                .setView(painel)
+                .setPositiveButton("Guardar", (d, w) -> {
+                    String nome = campoNome.getText().toString().trim();
+                    String departamento = seletor.getSelectedItem() != null
+                            ? seletor.getSelectedItem().toString() : "";
+                    try {
+                        boolean ok = modeloVisao.atualizarPerfil(nome, departamento);
+                        Toast.makeText(getContext(),
+                                ok ? "Perfil actualizado." : "Preencha o nome e o departamento.",
+                                Toast.LENGTH_SHORT).show();
+                        if (ok) modeloVisao.atualizar();
+                    } catch (RuntimeException e) {
+                        Toast.makeText(getContext(),
+                                e.getMessage() != null ? e.getMessage() : "Não foi possível actualizar o perfil.",
+                                Toast.LENGTH_SHORT).show();
+                    }
+                })
+                .setNegativeButton("Cancelar", null)
+                .show();
     }
 
     private void alterarPalavraPasse() {
-        EditText entrada = new EditText(requireContext());
-        entrada.setHint("Nova palavra-passe");
-        entrada.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_PASSWORD);
         int margem = Math.round(16 * getResources().getDisplayMetrics().density);
-        entrada.setPadding(margem, margem, margem, 0);
+        LinearLayout painel = new LinearLayout(requireContext());
+        painel.setOrientation(LinearLayout.VERTICAL);
+        painel.setPadding(margem, margem, margem, 0);
+
+        EditText campoAtual = new EditText(requireContext());
+        campoAtual.setHint("Palavra-passe atual");
+        campoAtual.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_PASSWORD);
+        painel.addView(campoAtual);
+
+        EditText campoNova = new EditText(requireContext());
+        campoNova.setHint("Nova palavra-passe");
+        campoNova.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_PASSWORD);
+        painel.addView(campoNova);
+
         new AlertDialog.Builder(requireContext())
                 .setTitle("Alterar palavra-passe")
-                .setView(entrada)
+                .setView(painel)
                 .setPositiveButton("Guardar", (d, w) -> {
-                    boolean aceite = modeloVisao.alterarPalavraPasse(entrada.getText().toString());
-                    Toast.makeText(getContext(),
-                            aceite ? "Palavra-passe actualizada." : "Mínimo de 4 caracteres.",
-                            Toast.LENGTH_SHORT).show();
+                    try {
+                        boolean aceite = modeloVisao.alterarPalavraPasse(
+                                campoAtual.getText().toString(), campoNova.getText().toString());
+                        if (!aceite) {
+                            Toast.makeText(getContext(), "Mínimo de 4 caracteres.", Toast.LENGTH_SHORT).show();
+                            return;
+                        }
+                        Toast.makeText(getContext(),
+                                "Palavra-passe actualizada. Inicie sessão novamente.",
+                                Toast.LENGTH_SHORT).show();
+                        modeloVisao.terminarSessao();
+                        NavHostFragment.findNavController(this).navigate(R.id.action_global_login);
+                    } catch (RuntimeException e) {
+                        Toast.makeText(getContext(),
+                                e.getMessage() != null ? e.getMessage() : "Não foi possível alterar a palavra-passe.",
+                                Toast.LENGTH_SHORT).show();
+                    }
                 })
                 .setNegativeButton("Cancelar", null)
                 .show();

@@ -1,14 +1,9 @@
 package com.palancawilson.geskitinfo.data.repository;
 
-/**
- * Ponto único de obtenção do repositório.
- *
- * <p>Hoje devolve a implementação local. No futuro, para ligar ao backend:</p>
- * <pre>
- * Repositorios.setRepository(new RemoteRepository(apiService, new RepositorioLocal()));
- * </pre>
- * <p>sem alterar os ecrãs, que apenas conhecem {@link RepositorioGesKit}.</p>
- */
+import com.palancawilson.geskitinfo.data.remote.ConfiguracaoRemota;
+import com.palancawilson.geskitinfo.data.remote.RepositorioRemoto;
+
+/** Ponto único de obtenção do repositório. */
 public final class Repositorios {
 
     private static volatile RepositorioGesKit repository;
@@ -20,7 +15,8 @@ public final class Repositorios {
         if (repository == null) {
             synchronized (Repositorios.class) {
                 if (repository == null) {
-                    repository = new RepositorioLocal();
+                    repository = ConfiguracaoRemota.USE_REMOTE
+                            ? new RepositorioRemoto() : new RepositorioLocal();
                 }
             }
         }

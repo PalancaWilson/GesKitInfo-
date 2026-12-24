@@ -1,7 +1,8 @@
 package com.palancawilson.geskitinfo.ui.home;
 
 import android.content.Context;
-import android.content.Intent;
+import android.os.Bundle;
+import androidx.navigation.fragment.NavHostFragment;
 import android.content.res.ColorStateList;
 import android.graphics.Typeface;
 import android.os.Bundle;
@@ -21,12 +22,7 @@ import androidx.lifecycle.ViewModelProvider;
 import com.palancawilson.geskitinfo.R;
 import com.palancawilson.geskitinfo.data.model.ItemPedido;
 import com.palancawilson.geskitinfo.data.model.PedidoEmprestimo;
-import com.palancawilson.geskitinfo.ui.equipamentos.AtividadeAdicionarEquipamento;
-import com.palancawilson.geskitinfo.ui.equipamentos.AtividadeReceberDevolucao;
-import com.palancawilson.geskitinfo.ui.main.AtividadePrincipal;
-import com.palancawilson.geskitinfo.ui.notificacoes.AtividadeNotificacoes;
-import com.palancawilson.geskitinfo.ui.pedidos.AtividadeDetalhePedido;
-import com.palancawilson.geskitinfo.ui.pedidos.AtividadeNovoPedido;
+import com.palancawilson.geskitinfo.ui.main.FragmentoPrincipal;
 import com.palancawilson.geskitinfo.viewmodel.home.EstadoInicioTecnico;
 import com.palancawilson.geskitinfo.viewmodel.home.ModeloVisaoInicioTecnico;
 
@@ -35,6 +31,7 @@ import com.palancawilson.geskitinfo.viewmodel.home.ModeloVisaoInicioTecnico;
  */
 public class FragmentoInicioTecnico extends Fragment {
 
+    private View raiz;
     private ModeloVisaoInicioTecnico modeloVisao;
 
     @Nullable
@@ -51,29 +48,25 @@ public class FragmentoInicioTecnico extends Fragment {
 
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
+        this.raiz = view;
         super.onViewCreated(view, savedInstanceState);
 
         modeloVisao = new ViewModelProvider(this).get(ModeloVisaoInicioTecnico.class);
 
-        view.findViewById(R.id.cardRegistar).setOnClickListener(v ->
-                startActivity(new Intent(getActivity(), AtividadeNovoPedido.class)));
-        view.findViewById(R.id.cardReceber).setOnClickListener(v ->
-                startActivity(new Intent(getActivity(), AtividadeReceberDevolucao.class)));
-        view.findViewById(R.id.cardAdicionarEquip).setOnClickListener(v ->
-                startActivity(new Intent(getActivity(), AtividadeAdicionarEquipamento.class)));
-        view.findViewById(R.id.cardGerirLocais).setOnClickListener(v -> selecionarAba(R.id.nav_locais));
-        view.findViewById(R.id.cardHistorico).setOnClickListener(v -> selecionarAba(R.id.nav_pedidos));
-        view.findViewById(R.id.tvVerTodosTec).setOnClickListener(v -> selecionarAba(R.id.nav_pedidos));
-        view.findViewById(R.id.btnHomeNotificacoes).setOnClickListener(v ->
-                startActivity(new Intent(getActivity(), AtividadeNotificacoes.class)));
+        raiz.findViewById(R.id.cardRegistar).setOnClickListener(v -> NavHostFragment.findNavController(this).navigate(R.id.action_global_novo_pedido));
+        raiz.findViewById(R.id.cardReceber).setOnClickListener(v -> NavHostFragment.findNavController(this).navigate(R.id.action_global_receber_devolucao));
+        raiz.findViewById(R.id.cardAdicionarEquip).setOnClickListener(v -> NavHostFragment.findNavController(this).navigate(R.id.action_global_adicionar_equipamento));
+        raiz.findViewById(R.id.cardGerirLocais).setOnClickListener(v -> selecionarAba(R.id.nav_locais));
+        raiz.findViewById(R.id.cardHistorico).setOnClickListener(v -> selecionarAba(R.id.nav_pedidos));
+        raiz.findViewById(R.id.tvVerTodosTec).setOnClickListener(v -> selecionarAba(R.id.nav_pedidos));
+        raiz.findViewById(R.id.btnHomeNotificacoes).setOnClickListener(v -> NavHostFragment.findNavController(this).navigate(R.id.action_global_notificacoes));
 
         modeloVisao.obterEstado().observe(getViewLifecycleOwner(), this::apresentar);
     }
 
     private void selecionarAba(int id) {
-        if (getActivity() instanceof AtividadePrincipal) {
-            ((AtividadePrincipal) getActivity()).selectTab(id);
-        }
+        Fragment p = getParentFragment();
+        if (p instanceof FragmentoPrincipal) ((FragmentoPrincipal) p).selectTab(id);
     }
 
     /** Desenha o ecrã a partir do estado imutável fornecido pelo ViewModel. */
@@ -81,14 +74,14 @@ public class FragmentoInicioTecnico extends Fragment {
         View view = getView();
         if (view == null) return;
 
-        ((TextView) view.findViewById(R.id.tvGreetingTec)).setText(estado.saudacao);
-        ((TextView) view.findViewById(R.id.tvDeptTec)).setText(estado.subtitulo);
+        ((TextView) raiz.findViewById(R.id.tvGreetingTec)).setText(estado.saudacao);
+        ((TextView) raiz.findViewById(R.id.tvDeptTec)).setText(estado.subtitulo);
 
-        ((TextView) view.findViewById(R.id.tvStatPendentes)).setText(String.valueOf(estado.totalPendentes));
-        ((TextView) view.findViewById(R.id.tvStatAtrasados)).setText(String.valueOf(estado.totalAtrasados));
-        ((TextView) view.findViewById(R.id.tvStatDevolvidos)).setText(String.valueOf(estado.totalDevolvidos));
+        ((TextView) raiz.findViewById(R.id.tvStatPendentes)).setText(String.valueOf(estado.totalPendentes));
+        ((TextView) raiz.findViewById(R.id.tvStatAtrasados)).setText(String.valueOf(estado.totalAtrasados));
+        ((TextView) raiz.findViewById(R.id.tvStatDevolvidos)).setText(String.valueOf(estado.totalDevolvidos));
 
-        LinearLayout lista = view.findViewById(R.id.listRecentTec);
+        LinearLayout lista = raiz.findViewById(R.id.listRecentTec);
         lista.removeAllViews();
 
         if (estado.recentes.isEmpty()) {
@@ -144,9 +137,9 @@ public class FragmentoInicioTecnico extends Fragment {
         cartao.addView(detalhe);
 
         cartao.setOnClickListener(v -> {
-            Intent intencao = new Intent(getActivity(), AtividadeDetalhePedido.class);
-            intencao.putExtra(AtividadeDetalhePedido.EXTRA_REQUEST_CODE, pedido.codigo);
-            startActivity(intencao);
+            Bundle b = new Bundle();
+            b.putString("request_code", pedido.codigo);
+            NavHostFragment.findNavController(this).navigate(R.id.action_global_detalhe_pedido, b);
         });
         return cartao;
     }

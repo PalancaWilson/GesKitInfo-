@@ -11,7 +11,7 @@ public class Utilizador {
     public final Papel papel;
     public String palavraPasse;
 
-    public enum Papel { SOLICITANTE, TECNICO }
+    public enum Papel { SOLICITANTE, TECNICO, AJUDANTE }
 
     public Utilizador(String id, String nome, String email, String departamento, Papel papel) {
         this(id, nome, email, departamento, papel, "123456");

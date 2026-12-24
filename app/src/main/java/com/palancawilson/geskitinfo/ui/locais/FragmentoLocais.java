@@ -1,6 +1,7 @@
 package com.palancawilson.geskitinfo.ui.locais;
 
 import android.os.Bundle;
+import android.widget.Toast;
 import android.text.InputType;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -15,6 +16,7 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AlertDialog;
 import androidx.fragment.app.Fragment;
+import androidx.navigation.fragment.NavHostFragment;
 import androidx.lifecycle.ViewModelProvider;
 
 import com.palancawilson.geskitinfo.R;
@@ -29,6 +31,7 @@ public class FragmentoLocais extends Fragment {
 
     private static final String[] TIPOS = {"GPS", "Wi-Fi"};
 
+    private View raiz;
     private ModeloVisaoLocais modeloVisao;
 
     @Nullable
@@ -45,11 +48,12 @@ public class FragmentoLocais extends Fragment {
 
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
+        this.raiz = view;
         super.onViewCreated(view, savedInstanceState);
 
         modeloVisao = new ViewModelProvider(this).get(ModeloVisaoLocais.class);
 
-        view.findViewById(R.id.btnAddLocal).setOnClickListener(v -> mostrarEditor(null, -1));
+        raiz.findViewById(R.id.btnAddLocal).setOnClickListener(v -> mostrarEditor(null, -1));
 
         modeloVisao.obterEstado().observe(getViewLifecycleOwner(), this::apresentar);
     }
@@ -59,7 +63,7 @@ public class FragmentoLocais extends Fragment {
         View view = getView();
         if (view == null) return;
 
-        LinearLayout lista = view.findViewById(R.id.listLocais);
+        LinearLayout lista = raiz.findViewById(R.id.listLocais);
         lista.removeAllViews();
         if (estado.locais.isEmpty()) {
             lista.addView(criarCartao("Sem locais registados.",
@@ -79,10 +83,9 @@ public class FragmentoLocais extends Fragment {
     }
 
     private void abrirDetalhe(int indice) {
-        android.content.Intent intencao = new android.content.Intent(requireContext(),
-                AtividadeDetalheLocal.class);
-        intencao.putExtra(AtividadeDetalheLocal.EXTRA_LOCAL_INDEX, indice);
-        startActivity(intencao);
+        Bundle b = new Bundle();
+        b.putInt("location_index", indice);
+        androidx.navigation.fragment.NavHostFragment.findNavController(this).navigate(R.id.action_global_detalhe_local, b);
     }
 
     private void mostrarEditor(@Nullable Local existente, int indice) {
@@ -119,7 +122,7 @@ public class FragmentoLocais extends Fragment {
             detalhes.setText(existente.detalhes);
         }
 
-        AlertDialog.Builder construtor = new AlertDialog.Builder(requireContext())
+                AlertDialog.Builder construtor = new AlertDialog.Builder(requireContext())
                 .setTitle(existente == null ? "Adicionar local" : "Editar local")
                 .setView(caixa)
                 .setPositiveButton("Guardar", (d, w) -> {
@@ -127,21 +130,16 @@ public class FragmentoLocais extends Fragment {
                     String tipoEscolhido = tipo.getSelectedItem().toString();
                     String detalhesEscritos = detalhes.getText().toString().trim();
                     if (nomeEscrito.isEmpty()) {
-                        avisar("O nome do local é obrigatório.");
+                        avisar("O nome do local ? obrigat?rio.");
                         return;
                     }
                     String autor = modeloVisao.obterNomeUtilizadorAtual();
                     Local local = new Local(nomeEscrito, tipoEscolhido,
-                            detalhesEscritos.isEmpty() ? "—" : detalhesEscritos, autor);
+                            detalhesEscritos.isEmpty() ? "-" : detalhesEscritos, autor);
                     modeloVisao.guardar(indice, local, autor);
-
-                    android.content.Intent intencao = new android.content.Intent(requireContext(),
-                            AtividadeLocalAtualizado.class);
-                    intencao.putExtra(AtividadeLocalAtualizado.EXTRA_NAME, nomeEscrito);
-                    intencao.putExtra(AtividadeLocalAtualizado.EXTRA_DETAILS,
-                            tipoEscolhido + " • " + (detalhesEscritos.isEmpty() ? "—" : detalhesEscritos));
-                    intencao.putExtra(AtividadeLocalAtualizado.EXTRA_IS_NEW, existente == null);
-                    startActivity(intencao);
+                    Bundle b = new Bundle();
+                    b.putString("local_message", "Local de devolu??o atualizado.");
+                    androidx.navigation.fragment.NavHostFragment.findNavController(this).navigate(R.id.action_global_local_atualizado, b);
                 })
                 .setNegativeButton("Cancelar", null);
 

@@ -1,6 +1,8 @@
 package com.palancawilson.geskitinfo.ui.notificacoes;
 
 import android.os.Bundle;
+
+import androidx.annotation.NonNull;
 import android.widget.LinearLayout;
 
 import androidx.lifecycle.ViewModelProvider;
@@ -31,8 +33,23 @@ public class AtividadeNotificacoes extends AtividadeBase {
             mostrarMensagem("Notificações limpas.");
         });
 
-        findViewById(R.id.btnSimularLocalizacao).setOnClickListener(v ->
-                mostrarMensagem(modeloVisao.simularChegada()));
+        findViewById(R.id.btnSimularLocalizacao).setOnClickListener(v -> verificarChegada());
+    }
+
+    private void verificarChegada() {
+        if (!LocalizacaoChegada.temPermissao(this)) {
+            androidx.core.app.ActivityCompat.requestPermissions(this,
+                    new String[]{android.Manifest.permission.ACCESS_COARSE_LOCATION},
+                    LocalizacaoChegada.CODIGO_PERMISSAO);
+            return;
+        }
+        mostrarMensagem(LocalizacaoChegada.verificar(this, modeloVisao));
+    }
+
+    @Override
+    public void onRequestPermissionsResult(int requestCode, @NonNull String[] permissions, @NonNull int[] grantResults) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults);
+        if (requestCode == LocalizacaoChegada.CODIGO_PERMISSAO) verificarChegada();
     }
 
     @Override

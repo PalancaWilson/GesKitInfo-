@@ -1,0 +1,100 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<navigation xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/nav_graph"
+    app:startDestination="@id/dest_splash">
+
+    <fragment android:id="@+id/dest_splash" android:name="com.palancawilson.geskitinfo.ui.auth.FragmentoAbertura" android:label="Abertura">
+        <action android:id="@+id/action_splash_to_login" app:destination="@id/dest_login" app:popUpTo="@id/dest_splash" app:popUpToInclusive="true" />
+    </fragment>
+    <fragment android:id="@+id/dest_login" android:name="com.palancawilson.geskitinfo.ui.auth.FragmentoEntrada" android:label="Entrada">
+        <action android:id="@+id/action_login_to_escolha" app:destination="@id/dest_escolha_perfil" />
+        <action android:id="@+id/action_login_to_registo" app:destination="@id/dest_registo" />
+        <action android:id="@+id/action_login_to_main" app:destination="@id/dest_main" app:popUpTo="@id/dest_login" app:popUpToInclusive="true" />
+    </fragment>
+    <fragment android:id="@+id/dest_escolha_perfil" android:name="com.palancawilson.geskitinfo.ui.auth.FragmentoEscolhaPerfil" android:label="Escolha perfil">
+        <action android:id="@+id/action_escolha_to_main" app:destination="@id/dest_main" app:popUpTo="@id/nav_graph" app:popUpToInclusive="true" />
+    </fragment>
+    <fragment android:id="@+id/dest_registo" android:name="com.palancawilson.geskitinfo.ui.auth.FragmentoRegisto" android:label="Registo">
+        <action android:id="@+id/action_registo_to_main" app:destination="@id/dest_main" app:popUpTo="@id/nav_graph" app:popUpToInclusive="true" />
+    </fragment>
+
+    <fragment android:id="@+id/dest_main" android:name="com.palancawilson.geskitinfo.ui.main.FragmentoPrincipal" android:label="Principal">
+        <action android:id="@+id/action_global_detalhe_pedido" app:destination="@id/dest_detalhe_pedido" />
+        <action android:id="@+id/action_global_novo_pedido" app:destination="@id/dest_novo_pedido" />
+        <action android:id="@+id/action_global_levantamento" app:destination="@id/dest_levantamento" />
+        <action android:id="@+id/action_global_devolucao" app:destination="@id/dest_devolucao" />
+        <action android:id="@+id/action_global_repasse" app:destination="@id/dest_repasse" />
+        <action android:id="@+id/action_global_receber_repasse" app:destination="@id/dest_receber_repasse" />
+        <action android:id="@+id/action_global_receber_devolucao" app:destination="@id/dest_receber_devolucao" />
+        <action android:id="@+id/action_global_adicionar_equipamento" app:destination="@id/dest_adicionar_equipamento" />
+        <action android:id="@+id/action_global_detalhe_local" app:destination="@id/dest_detalhe_local" />
+        <action android:id="@+id/action_global_local_atualizado" app:destination="@id/dest_local_atualizado" />
+        <action android:id="@+id/action_global_notificacoes" app:destination="@id/dest_notificacoes" />
+        <action android:id="@+id/action_global_login" app:destination="@id/dest_login" app:popUpTo="@id/nav_graph" app:popUpToInclusive="true" />
+    </fragment>
+
+    <fragment android:id="@+id/dest_detalhe_pedido" android:name="com.palancawilson.geskitinfo.ui.pedidos.FragmentoDetalhePedido" android:label="Detalhe pedido">
+        <argument android:name="request_code" app:argType="string" app:nullable="true" />
+        <action android:id="@+id/action_detalhe_to_equipamento" app:destination="@id/dest_detalhe_equipamento" />
+        <action android:id="@+id/action_detalhe_to_devolucao" app:destination="@id/dest_devolucao" />
+        <action android:id="@+id/action_detalhe_to_repasse" app:destination="@id/dest_repasse" />
+        <action android:id="@+id/action_detalhe_to_receber_devolucao" app:destination="@id/dest_receber_devolucao" />
+        <action android:id="@+id/action_detalhe_to_qr" app:destination="@id/dest_qr_pedido" />
+    </fragment>
+    <fragment android:id="@+id/dest_novo_pedido" android:name="com.palancawilson.geskitinfo.ui.pedidos.FragmentoNovoPedido" android:label="Novo pedido">
+        <action android:id="@+id/action_novo_to_rever" app:destination="@id/dest_rever_pedido" />
+        <action android:id="@+id/action_novo_to_detalhe_equipamento" app:destination="@id/dest_detalhe_equipamento" />
+    </fragment>
+    <fragment android:id="@+id/dest_rever_pedido" android:name="com.palancawilson.geskitinfo.ui.pedidos.FragmentoReverPedido" android:label="Rever pedido">
+        <action android:id="@+id/action_rever_to_qr" app:destination="@id/dest_qr_pedido" app:popUpTo="@id/dest_main" />
+    </fragment>
+    <fragment android:id="@+id/dest_qr_pedido" android:name="com.palancawilson.geskitinfo.ui.pedidos.FragmentoQrPedido" android:label="QR pedido">
+        <argument android:name="request_code" app:argType="string" app:nullable="true" />
+        <action android:id="@+id/action_qr_to_main" app:destination="@id/dest_main" app:popUpTo="@id/dest_main" app:popUpToInclusive="true" />
+    </fragment>
+    <fragment android:id="@+id/dest_levantamento" android:name="com.palancawilson.geskitinfo.ui.equipamentos.FragmentoLevantamento" android:label="Levantamento">
+        <action android:id="@+id/action_levantamento_to_detalhe_equipamento" app:destination="@id/dest_detalhe_equipamento" />
+        <action android:id="@+id/action_levantamento_to_resultado" app:destination="@id/dest_resultado" app:popUpTo="@id/dest_main" />
+    </fragment>
+    <fragment android:id="@+id/dest_devolucao" android:name="com.palancawilson.geskitinfo.ui.equipamentos.FragmentoDevolucao" android:label="Devolução">
+        <argument android:name="request_code" app:argType="string" app:nullable="true" />
+    </fragment>
+    <fragment android:id="@+id/dest_receber_devolucao" android:name="com.palancawilson.geskitinfo.ui.equipamentos.FragmentoReceberDevolucao" android:label="Receber devolução">
+        <argument android:name="request_code" app:argType="string" app:nullable="true" />
+        <action android:id="@+id/action_receber_dev_to_resultado" app:destination="@id/dest_resultado" app:popUpTo="@id/dest_main" />
+    </fragment>
+    <fragment android:id="@+id/dest_repasse" android:name="com.palancawilson.geskitinfo.ui.repasse.FragmentoRepasse" android:label="Repasse">
+        <argument android:name="request_code" app:argType="string" app:nullable="true" />
+        <action android:id="@+id/action_repasse_to_resultado" app:destination="@id/dest_resultado" app:popUpTo="@id/dest_main" />
+    </fragment>
+    <fragment android:id="@+id/dest_receber_repasse" android:name="com.palancawilson.geskitinfo.ui.repasse.FragmentoReceberRepasse" android:label="Receber repasse">
+        <action android:id="@+id/action_receber_repasse_to_resultado" app:destination="@id/dest_resultado" app:popUpTo="@id/dest_main" />
+    </fragment>
+    <fragment android:id="@+id/dest_adicionar_equipamento" android:name="com.palancawilson.geskitinfo.ui.equipamentos.FragmentoAdicionarEquipamento" android:label="Adicionar equipamento" />
+    <fragment android:id="@+id/dest_detalhe_equipamento" android:name="com.palancawilson.geskitinfo.ui.equipamentos.FragmentoDetalheEquipamento" android:label="Detalhe equipamento">
+        <argument android:name="equipment_code" app:argType="string" app:nullable="true" />
+        <argument android:name="request_code" app:argType="string" app:nullable="true" />
+        <argument android:name="item_index" app:argType="integer" android:defaultValue="-1" />
+    </fragment>
+    <fragment android:id="@+id/dest_detalhe_local" android:name="com.palancawilson.geskitinfo.ui.locais.FragmentoDetalheLocal" android:label="Detalhe local">
+        <argument android:name="location_index" app:argType="integer" android:defaultValue="-1" />
+        <action android:id="@+id/action_detalhe_local_to_atualizado" app:destination="@id/dest_local_atualizado" app:popUpTo="@id/dest_main" />
+    </fragment>
+    <fragment android:id="@+id/dest_local_atualizado" android:name="com.palancawilson.geskitinfo.ui.locais.FragmentoLocalAtualizado" android:label="Local atualizado">
+        <argument android:name="local_message" app:argType="string" app:nullable="true" />
+    </fragment>
+    <fragment android:id="@+id/dest_notificacoes" android:name="com.palancawilson.geskitinfo.ui.notificacoes.FragmentoNotificacoesTela" android:label="Notificações" />
+    <fragment android:id="@+id/dest_scanner" android:name="com.palancawilson.geskitinfo.ui.common.FragmentoLeitorCodigo" android:label="Scanner">
+        <argument android:name="kind" app:argType="string" app:nullable="true" />
+        <argument android:name="title" app:argType="string" app:nullable="true" />
+    </fragment>
+    <fragment android:id="@+id/dest_resultado" android:name="com.palancawilson.geskitinfo.ui.common.FragmentoResultado" android:label="Resultado">
+        <argument android:name="title" app:argType="string" app:nullable="true" />
+        <argument android:name="message" app:argType="string" app:nullable="true" />
+        <argument android:name="header" app:argType="string" app:nullable="true" />
+        <argument android:name="lines" app:argType="string[]" app:nullable="true" />
+        <argument android:name="error" app:argType="boolean" android:defaultValue="false" />
+        <action android:id="@+id/action_resultado_to_main" app:destination="@id/dest_main" app:popUpTo="@id/dest_main" app:popUpToInclusive="true" />
+    </fragment>
+</navigation>

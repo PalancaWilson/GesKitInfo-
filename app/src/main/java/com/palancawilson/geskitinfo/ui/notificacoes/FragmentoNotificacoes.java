@@ -21,10 +21,11 @@ import com.palancawilson.geskitinfo.viewmodel.notificacoes.EstadoNotificacoes;
 import com.palancawilson.geskitinfo.viewmodel.notificacoes.ModeloVisaoNotificacoes;
 
 /**
- * Notificações e simulação de chegada por localização.
+ * Notificações e verificação de chegada por localização.
  */
 public class FragmentoNotificacoes extends Fragment {
 
+    private View raiz;
     private ModeloVisaoNotificacoes modeloVisao;
 
     @Nullable
@@ -41,18 +42,16 @@ public class FragmentoNotificacoes extends Fragment {
 
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
+        this.raiz = view;
         super.onViewCreated(view, savedInstanceState);
 
         modeloVisao = new ViewModelProvider(this).get(ModeloVisaoNotificacoes.class);
 
-        view.findViewById(R.id.tvMarcarLidas).setOnClickListener(v -> {
+        raiz.findViewById(R.id.tvMarcarLidas).setOnClickListener(v -> {
             modeloVisao.marcarTodasComoLidas();
             Toast.makeText(getContext(), "Notificações marcadas como lidas.", Toast.LENGTH_SHORT).show();
         });
-        view.findViewById(R.id.btnSimularLocalizacao).setOnClickListener(v -> {
-            String mensagem = modeloVisao.simularChegada();
-            Toast.makeText(getContext(), mensagem, Toast.LENGTH_SHORT).show();
-        });
+        raiz.findViewById(R.id.btnSimularLocalizacao).setOnClickListener(v -> verificarChegada());
 
         modeloVisao.obterEstado().observe(getViewLifecycleOwner(), this::apresentar);
     }
@@ -62,7 +61,7 @@ public class FragmentoNotificacoes extends Fragment {
         View view = getView();
         if (view == null) return;
 
-        LinearLayout lista = view.findViewById(R.id.listNotificacoes);
+        LinearLayout lista = raiz.findViewById(R.id.listNotificacoes);
         lista.removeAllViews();
         if (estado.estaVazio()) {
             TextView vazio = new TextView(requireContext());
@@ -116,6 +115,24 @@ public class FragmentoNotificacoes extends Fragment {
 
         cartao.addView(coluna);
         return cartao;
+    }
+
+    private void verificarChegada() {
+        if (!LocalizacaoChegada.temPermissao(requireContext())) {
+            requestPermissions(new String[]{android.Manifest.permission.ACCESS_COARSE_LOCATION},
+                    LocalizacaoChegada.CODIGO_PERMISSAO);
+            return;
+        }
+        Toast.makeText(getContext(), LocalizacaoChegada.verificar(requireContext(), modeloVisao),
+                Toast.LENGTH_SHORT).show();
+    }
+
+    @Override
+    public void onRequestPermissionsResult(int requestCode, @NonNull String[] permissions, @NonNull int[] grantResults) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults);
+        if (requestCode == LocalizacaoChegada.CODIGO_PERMISSAO) {
+            verificarChegada();
+        }
     }
 
     private int dp(int valor) {

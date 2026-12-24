@@ -67,6 +67,29 @@ public class RepositorioLocal implements RepositorioGesKit {
     }
 
     @Override
+    public boolean atualizarPerfil(String nome, String departamento) {
+        Utilizador u = state().utilizadorAtual;
+        if (u == null) return false;
+        state().utilizadorAtual = new Utilizador(u.id, nome, u.email, departamento, u.papel, u.palavraPasse);
+        return true;
+    }
+
+    @Override
+    public boolean alterarPalavraPasse(String palavraPasseAtual, String novaPalavraPasse) {
+        return false;
+    }
+
+    @Override
+    public Utilizador loginGoogle(String idToken) {
+        return null;
+    }
+
+    @Override
+    public boolean recuperarPalavraPasse(String email) {
+        return false;
+    }
+
+    @Override
     public List<String> getDepartments() {
         return EstadoAplicacao.DEPARTMENTS;
     }
@@ -112,8 +135,9 @@ public class RepositorioLocal implements RepositorioGesKit {
     }
 
     @Override
-    public void addRequest(PedidoEmprestimo pedido) {
+    public String addRequest(PedidoEmprestimo pedido) {
         state().pedidos.add(pedido);
+        return pedido.codigo;
     }
 
     @Override
@@ -160,6 +184,11 @@ public class RepositorioLocal implements RepositorioGesKit {
     @Override
     public void addNotification(String message) {
         state().addNotification(message);
+    }
+
+    @Override
+    public String verificarChegada(String local, String latitude, String longitude) {
+        return "Chegada confirmada.";
     }
 
     @Override

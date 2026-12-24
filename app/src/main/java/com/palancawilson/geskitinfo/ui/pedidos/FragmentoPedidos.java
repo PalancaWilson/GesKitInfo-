@@ -1,7 +1,8 @@
 package com.palancawilson.geskitinfo.ui.pedidos;
 
 import android.content.Context;
-import android.content.Intent;
+import android.os.Bundle;
+import androidx.navigation.fragment.NavHostFragment;
 import android.content.res.ColorStateList;
 import android.graphics.Typeface;
 import android.os.Bundle;
@@ -29,6 +30,7 @@ import com.palancawilson.geskitinfo.viewmodel.pedidos.ModeloVisaoPedidos;
  */
 public class FragmentoPedidos extends Fragment {
 
+    private View raiz;
     private ModeloVisaoPedidos modeloVisao;
 
     @Nullable
@@ -45,17 +47,18 @@ public class FragmentoPedidos extends Fragment {
 
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
+        this.raiz = view;
         super.onViewCreated(view, savedInstanceState);
 
         modeloVisao = new ViewModelProvider(this).get(ModeloVisaoPedidos.class);
 
-        view.findViewById(R.id.chipTodos).setOnClickListener(v ->
+        raiz.findViewById(R.id.chipTodos).setOnClickListener(v ->
                 modeloVisao.definirFiltro(ModeloVisaoPedidos.FILTRO_TODOS));
-        view.findViewById(R.id.chipPendentes).setOnClickListener(v ->
+        raiz.findViewById(R.id.chipPendentes).setOnClickListener(v ->
                 modeloVisao.definirFiltro(ModeloVisaoPedidos.FILTRO_PENDENTES));
-        view.findViewById(R.id.chipDevolvidos).setOnClickListener(v ->
+        raiz.findViewById(R.id.chipDevolvidos).setOnClickListener(v ->
                 modeloVisao.definirFiltro(ModeloVisaoPedidos.FILTRO_DEVOLVIDOS));
-        view.findViewById(R.id.chipRepassado).setOnClickListener(v ->
+        raiz.findViewById(R.id.chipRepassado).setOnClickListener(v ->
                 modeloVisao.definirFiltro(ModeloVisaoPedidos.FILTRO_REPASSADOS));
 
         modeloVisao.obterEstado().observe(getViewLifecycleOwner(), this::apresentar);
@@ -66,24 +69,24 @@ public class FragmentoPedidos extends Fragment {
         View view = getView();
         if (view == null) return;
 
-        ((TextView) view.findViewById(R.id.tvPedidosTitle)).setText(estado.titulo);
-        ((TextView) view.findViewById(R.id.tvPedidosSubtitle)).setText(estado.subtitulo);
+        ((TextView) raiz.findViewById(R.id.tvPedidosTitle)).setText(estado.titulo);
+        ((TextView) raiz.findViewById(R.id.tvPedidosSubtitle)).setText(estado.subtitulo);
 
-        ((TextView) view.findViewById(R.id.chipTodos)).setText("Todos " + estado.totalTodos);
-        ((TextView) view.findViewById(R.id.chipPendentes)).setText("Pendentes " + estado.totalPendentes);
-        ((TextView) view.findViewById(R.id.chipDevolvidos)).setText("Devolvidos " + estado.totalDevolvidos);
-        ((TextView) view.findViewById(R.id.chipRepassado)).setText("Repassado " + estado.totalRepassados);
+        ((TextView) raiz.findViewById(R.id.chipTodos)).setText("Todos " + estado.totalTodos);
+        ((TextView) raiz.findViewById(R.id.chipPendentes)).setText("Pendentes " + estado.totalPendentes);
+        ((TextView) raiz.findViewById(R.id.chipDevolvidos)).setText("Devolvidos " + estado.totalDevolvidos);
+        ((TextView) raiz.findViewById(R.id.chipRepassado)).setText("Repassado " + estado.totalRepassados);
 
-        estilizarEtiqueta(view.findViewById(R.id.chipTodos),
+        estilizarEtiqueta(raiz.findViewById(R.id.chipTodos),
                 estado.filtro == ModeloVisaoPedidos.FILTRO_TODOS);
-        estilizarEtiqueta(view.findViewById(R.id.chipPendentes),
+        estilizarEtiqueta(raiz.findViewById(R.id.chipPendentes),
                 estado.filtro == ModeloVisaoPedidos.FILTRO_PENDENTES);
-        estilizarEtiqueta(view.findViewById(R.id.chipDevolvidos),
+        estilizarEtiqueta(raiz.findViewById(R.id.chipDevolvidos),
                 estado.filtro == ModeloVisaoPedidos.FILTRO_DEVOLVIDOS);
-        estilizarEtiqueta(view.findViewById(R.id.chipRepassado),
+        estilizarEtiqueta(raiz.findViewById(R.id.chipRepassado),
                 estado.filtro == ModeloVisaoPedidos.FILTRO_REPASSADOS);
 
-        LinearLayout lista = view.findViewById(R.id.listPedidos);
+        LinearLayout lista = raiz.findViewById(R.id.listPedidos);
         lista.removeAllViews();
 
         if (estado.visiveis.isEmpty()) {
@@ -156,9 +159,9 @@ public class FragmentoPedidos extends Fragment {
         cartao.addView(detalhe);
 
         cartao.setOnClickListener(v -> {
-            Intent intencao = new Intent(getActivity(), AtividadeDetalhePedido.class);
-            intencao.putExtra(AtividadeDetalhePedido.EXTRA_REQUEST_CODE, pedido.codigo);
-            startActivity(intencao);
+            Bundle b = new Bundle();
+            b.putString("request_code", pedido.codigo);
+            NavHostFragment.findNavController(this).navigate(R.id.action_global_detalhe_pedido, b);
         });
         return cartao;
     }

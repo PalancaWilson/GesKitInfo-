@@ -9,11 +9,7 @@ import com.palancawilson.geskitinfo.data.repository.Repositorios;
 
 import java.util.List;
 
-/**
- * ViewModel do ecrã de registo de novos solicitantes (MVVM).
- *
- * <p>Valida os dados, cria a conta, inicia sessão e regista uma notificação de boas-vindas.</p>
- */
+/** ViewModel do ecrã de registo de novos solicitantes (MVVM). */
 public class ModeloVisaoRegisto extends ViewModel {
 
     private final MutableLiveData<EstadoAutenticacao> estadoUi = new MutableLiveData<>();
@@ -25,6 +21,25 @@ public class ModeloVisaoRegisto extends ViewModel {
     /** Departamentos disponíveis para o seletor do formulário. */
     public List<String> obterDepartamentos() {
         return Repositorios.get().getDepartments();
+    }
+
+    /** Resultado da autenticação Google (desativada até configuração do servidor). */
+    public void autenticarGoogle(String idToken) {
+        if (idToken == null || idToken.isEmpty()) {
+            estadoUi.setValue(new EstadoAutenticacao(false, "Não foi possível obter a identidade Google."));
+            return;
+        }
+        new Thread(() -> {
+            try {
+                Utilizador u = Repositorios.get().loginGoogle(idToken);
+                estadoUi.postValue(u != null
+                        ? new EstadoAutenticacao(true, "Registo/entrada com Google efectuado.")
+                        : new EstadoAutenticacao(false, "Não foi possível autenticar com Google."));
+            } catch (RuntimeException e) {
+                estadoUi.postValue(new EstadoAutenticacao(false,
+                        e.getMessage() != null ? e.getMessage() : "Não foi possível autenticar com Google."));
+            }
+        }).start();
     }
 
     /** Valida e efetua o registo, publicando o resultado no estado. */
@@ -42,14 +57,20 @@ public class ModeloVisaoRegisto extends ViewModel {
             estadoUi.setValue(new EstadoAutenticacao(false, "As palavras-passe não coincidem."));
             return;
         }
-        if (Repositorios.get().emailExists(email)) {
-            estadoUi.setValue(new EstadoAutenticacao(false, "Este email já está registado."));
-            return;
-        }
-
-        Utilizador utilizador = Repositorios.get().addUser(nome, email, departamento, palavraPasse);
-        Repositorios.get().setCurrentUser(utilizador);
-        Repositorios.get().addNotification("Conta criada para " + nome + " (" + departamento + ").");
-        estadoUi.setValue(new EstadoAutenticacao(true, "Registo efectuado com sucesso."));
+        new Thread(() -> {
+            try {
+                if (Repositorios.get().emailExists(email.trim())) {
+                    estadoUi.postValue(new EstadoAutenticacao(false, "Este email já está registado."));
+                    return;
+                }
+                Utilizador utilizador = Repositorios.get().addUser(nome.trim(), email.trim(), departamento, palavraPasse);
+                Repositorios.get().setCurrentUser(utilizador);
+                Repositorios.get().addNotification("Conta criada para " + nome + " (" + departamento + ").");
+                estadoUi.postValue(new EstadoAutenticacao(true, "Registo efectuado com sucesso."));
+            } catch (RuntimeException e) {
+                estadoUi.postValue(new EstadoAutenticacao(false,
+                        e.getMessage() != null ? e.getMessage() : "Não foi possível concluir o registo."));
+            }
+        }).start();
     }
 }

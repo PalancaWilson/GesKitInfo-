@@ -1,7 +1,8 @@
 package com.palancawilson.geskitinfo.ui.home;
 
 import android.content.Context;
-import android.content.Intent;
+import android.os.Bundle;
+import androidx.navigation.fragment.NavHostFragment;
 import android.content.res.ColorStateList;
 import android.graphics.Typeface;
 import android.os.Bundle;
@@ -21,12 +22,7 @@ import androidx.lifecycle.ViewModelProvider;
 import com.palancawilson.geskitinfo.R;
 import com.palancawilson.geskitinfo.data.model.ItemPedido;
 import com.palancawilson.geskitinfo.data.model.PedidoEmprestimo;
-import com.palancawilson.geskitinfo.ui.equipamentos.AtividadeDevolucao;
-import com.palancawilson.geskitinfo.ui.equipamentos.AtividadeLevantamento;
-import com.palancawilson.geskitinfo.ui.main.AtividadePrincipal;
-import com.palancawilson.geskitinfo.ui.notificacoes.AtividadeNotificacoes;
-import com.palancawilson.geskitinfo.ui.pedidos.AtividadeDetalhePedido;
-import com.palancawilson.geskitinfo.ui.repasse.AtividadeRepasse;
+import com.palancawilson.geskitinfo.ui.main.FragmentoPrincipal;
 import com.palancawilson.geskitinfo.viewmodel.home.EstadoInicioSolicitante;
 import com.palancawilson.geskitinfo.viewmodel.home.ModeloVisaoInicioSolicitante;
 
@@ -35,6 +31,7 @@ import com.palancawilson.geskitinfo.viewmodel.home.ModeloVisaoInicioSolicitante;
  */
 public class FragmentoInicioSolicitante extends Fragment {
 
+    private View raiz;
     private ModeloVisaoInicioSolicitante modeloVisao;
 
     @Nullable
@@ -51,28 +48,24 @@ public class FragmentoInicioSolicitante extends Fragment {
 
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
+        this.raiz = view;
         super.onViewCreated(view, savedInstanceState);
 
         modeloVisao = new ViewModelProvider(this).get(ModeloVisaoInicioSolicitante.class);
 
-        view.findViewById(R.id.cardLevantar).setOnClickListener(v ->
-                startActivity(new Intent(getActivity(), AtividadeLevantamento.class)));
-        view.findViewById(R.id.cardDevolver).setOnClickListener(v ->
-                startActivity(new Intent(getActivity(), AtividadeDevolucao.class)));
-        view.findViewById(R.id.cardRepassar).setOnClickListener(v ->
-                startActivity(new Intent(getActivity(), AtividadeRepasse.class)));
-        view.findViewById(R.id.cardMeusPedidos).setOnClickListener(v -> abrirPedidos());
-        view.findViewById(R.id.tvVerTodos).setOnClickListener(v -> abrirPedidos());
-        view.findViewById(R.id.btnVerNotificacoes).setOnClickListener(v ->
-                startActivity(new Intent(getActivity(), AtividadeNotificacoes.class)));
+        raiz.findViewById(R.id.cardLevantar).setOnClickListener(v -> NavHostFragment.findNavController(this).navigate(R.id.action_global_levantamento));
+        raiz.findViewById(R.id.cardDevolver).setOnClickListener(v -> NavHostFragment.findNavController(this).navigate(R.id.action_global_devolucao));
+        raiz.findViewById(R.id.cardRepassar).setOnClickListener(v -> NavHostFragment.findNavController(this).navigate(R.id.action_global_repasse));
+        raiz.findViewById(R.id.cardMeusPedidos).setOnClickListener(v -> abrirPedidos());
+        raiz.findViewById(R.id.tvVerTodos).setOnClickListener(v -> abrirPedidos());
+        raiz.findViewById(R.id.btnVerNotificacoes).setOnClickListener(v -> NavHostFragment.findNavController(this).navigate(R.id.action_global_notificacoes));
 
         modeloVisao.obterEstado().observe(getViewLifecycleOwner(), this::apresentar);
     }
 
     private void abrirPedidos() {
-        if (getActivity() instanceof AtividadePrincipal) {
-            ((AtividadePrincipal) getActivity()).selectTab(R.id.nav_pedidos);
-        }
+        Fragment p = getParentFragment();
+        if (p instanceof FragmentoPrincipal) ((FragmentoPrincipal) p).selectTab(R.id.nav_pedidos);
     }
 
     /** Desenha o ecrã a partir do estado imutável fornecido pelo ViewModel. */
@@ -80,14 +73,14 @@ public class FragmentoInicioSolicitante extends Fragment {
         View view = getView();
         if (view == null) return;
 
-        ((TextView) view.findViewById(R.id.tvGreeting)).setText(estado.saudacao);
-        ((TextView) view.findViewById(R.id.tvGreetingDept)).setText(estado.departamento);
+        ((TextView) raiz.findViewById(R.id.tvGreeting)).setText(estado.saudacao);
+        ((TextView) raiz.findViewById(R.id.tvGreetingDept)).setText(estado.departamento);
 
-        ((TextView) view.findViewById(R.id.tvPendingCount))
+        ((TextView) raiz.findViewById(R.id.tvPendingCount))
                 .setText(String.format("%02d", estado.totalPendentes));
-        ((TextView) view.findViewById(R.id.tvNextReturn)).setText(estado.textoProximaDevolucao);
+        ((TextView) raiz.findViewById(R.id.tvNextReturn)).setText(estado.textoProximaDevolucao);
 
-        LinearLayout lista = view.findViewById(R.id.listRecent);
+        LinearLayout lista = raiz.findViewById(R.id.listRecent);
         lista.removeAllViews();
         if (estado.recentes.isEmpty()) {
             TextView vazio = new TextView(requireContext());
@@ -101,7 +94,7 @@ public class FragmentoInicioSolicitante extends Fragment {
             }
         }
 
-        TextView avisos = view.findViewById(R.id.tvAvisosSolicitante);
+        TextView avisos = raiz.findViewById(R.id.tvAvisosSolicitante);
         switch (estado.aviso) {
             case ATRASADO:
                 avisos.setText(estado.textoAviso);
@@ -161,9 +154,9 @@ public class FragmentoInicioSolicitante extends Fragment {
         cartao.addView(detalhe);
 
         cartao.setOnClickListener(v -> {
-            Intent intencao = new Intent(getActivity(), AtividadeDetalhePedido.class);
-            intencao.putExtra(AtividadeDetalhePedido.EXTRA_REQUEST_CODE, pedido.codigo);
-            startActivity(intencao);
+            Bundle b = new Bundle();
+            b.putString("request_code", pedido.codigo);
+            NavHostFragment.findNavController(this).navigate(R.id.action_global_detalhe_pedido, b);
         });
         return cartao;
     }

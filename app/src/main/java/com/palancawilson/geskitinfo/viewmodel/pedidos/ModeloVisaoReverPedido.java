@@ -77,7 +77,8 @@ public class ModeloVisaoReverPedido extends ViewModel {
         }
         pedido.adicionarEvento("Pedido registado por "
                 + (tecnicoAtual != null ? tecnicoAtual.nome : "DTI"));
-        Repositorios.get().addRequest(pedido);
+        String codigoServidor = Repositorios.get().addRequest(pedido);
+        if (codigoServidor != null && !codigoServidor.isEmpty()) codigo = codigoServidor;
         Repositorios.get().addNotification(
                 "Novo pedido " + codigo + " registado para " + requerente.nome + ".");
         return codigo;

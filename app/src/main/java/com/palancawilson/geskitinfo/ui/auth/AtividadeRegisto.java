@@ -55,7 +55,11 @@ public class AtividadeRegisto extends AtividadeBase {
         });
 
         findViewById(R.id.btnRegisterGoogle).setOnClickListener(v ->
-                mostrarMensagem("Registo com Google (simulado)."));
+                new androidx.appcompat.app.AlertDialog.Builder(this)
+                        .setTitle("Registo com Google")
+                        .setMessage("Funcionalidade pendente de configuração pelo DTI.")
+                        .setPositiveButton("Fechar", null)
+                        .show());
 
         findViewById(R.id.tvGoLogin).setOnClickListener(v -> finish());
 

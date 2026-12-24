@@ -7,13 +7,8 @@ import androidx.lifecycle.ViewModel;
 import com.palancawilson.geskitinfo.data.model.Utilizador;
 import com.palancawilson.geskitinfo.data.repository.Repositorios;
 
-/**
- * ViewModel do ecrã de escolha de perfil (Solicitante ou Técnico), segundo o padrão MVVM.
- */
+/** ViewModel do ecrã de escolha de perfil (Solicitante ou Técnico). */
 public class ModeloVisaoEscolhaPerfil extends ViewModel {
-
-    private static final String EMAIL_TECNICO = "joao.pedro@isptec.co.ao";
-    private static final String EMAIL_SOLICITANTE = "maria.santos@isptec.co.ao";
 
     private final MutableLiveData<EstadoAutenticacao> estadoUi = new MutableLiveData<>();
 
@@ -23,13 +18,16 @@ public class ModeloVisaoEscolhaPerfil extends ViewModel {
 
     /** Inicia sessão com o perfil escolhido, publicando o resultado no estado. */
     public void confirmar(boolean tecnico) {
-        String email = tecnico ? EMAIL_TECNICO : EMAIL_SOLICITANTE;
-        Utilizador utilizador = Repositorios.get().findUserByEmail(email);
-        if (utilizador == null) {
+        Utilizador.Papel papel = tecnico ? Utilizador.Papel.TECNICO : Utilizador.Papel.SOLICITANTE;
+        Utilizador escolhido = null;
+        for (Utilizador u : Repositorios.get().getUsers()) {
+            if (u.papel == papel) { escolhido = u; break; }
+        }
+        if (escolhido == null) {
             estadoUi.setValue(new EstadoAutenticacao(false, "Perfil indisponível."));
             return;
         }
-        Repositorios.get().setCurrentUser(utilizador);
+        Repositorios.get().setCurrentUser(escolhido);
         estadoUi.setValue(new EstadoAutenticacao(true, null));
     }
 }

@@ -39,6 +39,14 @@ public interface RepositorioGesKit {
 
     Utilizador addUser(String nome, String email, String departamento, String palavraPasse);
 
+    boolean atualizarPerfil(String nome, String departamento);
+
+    boolean alterarPalavraPasse(String palavraPasseAtual, String novaPalavraPasse);
+
+    Utilizador loginGoogle(String idToken);
+
+    boolean recuperarPalavraPasse(String email);
+
     /** Departamentos disponíveis (podem vir do backend no futuro). */
     List<String> getDepartments();
 
@@ -65,7 +73,7 @@ public interface RepositorioGesKit {
 
     PedidoEmprestimo findRequestByForwardingCode(String codigo);
 
-    void addRequest(PedidoEmprestimo pedido);
+    String addRequest(PedidoEmprestimo pedido);
 
     /** Persiste alterações feitas a um pedido (levantamento, devolução, repasse, problema, ...). */
     void updateRequest(PedidoEmprestimo pedido);
@@ -88,6 +96,8 @@ public interface RepositorioGesKit {
     List<String> getNotifications();
 
     void addNotification(String message);
+
+    String verificarChegada(String local, String latitude, String longitude);
 
     void clearNotifications();
 }

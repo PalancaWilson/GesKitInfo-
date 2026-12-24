@@ -2,7 +2,13 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
 
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+
     <application
+        android:name=".AplicacaoGesKit"
+        android:usesCleartextTraffic="true"
         android:allowBackup="true"
         android:dataExtractionRules="@xml/data_extraction_rules"
         android:fullBackupContent="@xml/backup_rules"
@@ -12,33 +18,14 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.GesKitInfo">
         <activity
-            android:name="com.palancawilson.geskitinfo.ui.auth.AtividadeAbertura"
-            android:exported="true">
+            android:name="com.palancawilson.geskitinfo.ui.main.AtividadePrincipal"
+            android:exported="true"
+            android:windowSoftInputMode="adjustResize">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
-        <activity android:name="com.palancawilson.geskitinfo.ui.auth.AtividadeEntrada" android:exported="false" />
-        <activity android:name="com.palancawilson.geskitinfo.ui.auth.AtividadeEscolhaPerfil" android:exported="false" />
-        <activity android:name="com.palancawilson.geskitinfo.ui.auth.AtividadeRegisto" android:exported="false" android:windowSoftInputMode="adjustResize" />
-        <activity android:name="com.palancawilson.geskitinfo.ui.main.AtividadePrincipal" android:exported="false" android:windowSoftInputMode="adjustResize" />
-        <activity android:name="com.palancawilson.geskitinfo.ui.common.AtividadeResultado" android:exported="false" />
-        <activity android:name="com.palancawilson.geskitinfo.ui.common.AtividadeLeitorCodigo" android:exported="false" android:windowSoftInputMode="adjustResize" />
-        <activity android:name="com.palancawilson.geskitinfo.ui.equipamentos.AtividadeDetalheEquipamento" android:exported="false" />
-        <activity android:name="com.palancawilson.geskitinfo.ui.equipamentos.AtividadeAdicionarEquipamento" android:exported="false" android:windowSoftInputMode="adjustResize" />
-        <activity android:name="com.palancawilson.geskitinfo.ui.pedidos.AtividadeDetalhePedido" android:exported="false" />
-        <activity android:name="com.palancawilson.geskitinfo.ui.equipamentos.AtividadeLevantamento" android:exported="false" />
-        <activity android:name="com.palancawilson.geskitinfo.ui.equipamentos.AtividadeDevolucao" android:exported="false" />
-        <activity android:name="com.palancawilson.geskitinfo.ui.repasse.AtividadeRepasse" android:exported="false" />
-        <activity android:name="com.palancawilson.geskitinfo.ui.repasse.AtividadeReceberRepasse" android:exported="false" />
-        <activity android:name="com.palancawilson.geskitinfo.ui.pedidos.AtividadeNovoPedido" android:exported="false" />
-        <activity android:name="com.palancawilson.geskitinfo.ui.pedidos.AtividadeReverPedido" android:exported="false" />
-        <activity android:name="com.palancawilson.geskitinfo.ui.pedidos.AtividadeQrPedido" android:exported="false" />
-        <activity android:name="com.palancawilson.geskitinfo.ui.equipamentos.AtividadeReceberDevolucao" android:exported="false" />
-        <activity android:name="com.palancawilson.geskitinfo.ui.notificacoes.AtividadeNotificacoes" android:exported="false" />
-        <activity android:name="com.palancawilson.geskitinfo.ui.locais.AtividadeLocalAtualizado" android:exported="false" />
-        <activity android:name="com.palancawilson.geskitinfo.ui.locais.AtividadeDetalheLocal" android:exported="false" />
     </application>
 
 </manifest>

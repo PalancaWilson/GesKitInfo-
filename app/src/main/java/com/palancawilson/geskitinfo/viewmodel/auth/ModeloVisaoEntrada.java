@@ -7,17 +7,18 @@ import androidx.lifecycle.ViewModel;
 import com.palancawilson.geskitinfo.data.model.Utilizador;
 import com.palancawilson.geskitinfo.data.repository.Repositorios;
 
-/**
- * ViewModel do ecrã de entrada (login), segundo o padrão MVVM.
- *
- * <p>Valida as credenciais e, em caso de sucesso, inicia a sessão no repositório.</p>
- */
+/** ViewModel do ecrã de entrada (login). */
 public class ModeloVisaoEntrada extends ViewModel {
 
     private final MutableLiveData<EstadoAutenticacao> estadoUi = new MutableLiveData<>();
+    private final MutableLiveData<String> mensagemRecuperacao = new MutableLiveData<>();
 
     public LiveData<EstadoAutenticacao> obterEstado() {
         return estadoUi;
+    }
+
+    public LiveData<String> obterMensagemRecuperacao() {
+        return mensagemRecuperacao;
     }
 
     /** Valida as credenciais e inicia sessão, publicando o resultado no estado. */
@@ -26,15 +27,55 @@ public class ModeloVisaoEntrada extends ViewModel {
             estadoUi.setValue(new EstadoAutenticacao(false, "Preencha email e palavra-passe."));
             return;
         }
+        new Thread(() -> {
+            try {
+                Utilizador utilizador = Repositorios.get().login(email.trim(), palavraPasse);
+                if (utilizador == null) {
+                    estadoUi.postValue(new EstadoAutenticacao(false,
+                            "Credenciais inválidas. Verifique o email e a palavra-passe."));
+                    return;
+                }
+                estadoUi.postValue(new EstadoAutenticacao(true, null));
+            } catch (RuntimeException e) {
+                estadoUi.postValue(new EstadoAutenticacao(false,
+                        e.getMessage() != null ? e.getMessage() : "Não foi possível autenticar."));
+            }
+        }).start();
+    }
 
-        Utilizador utilizador = Repositorios.get().findUserByEmail(email);
-        if (utilizador == null || !palavraPasse.equals(utilizador.palavraPasse)) {
-            estadoUi.setValue(new EstadoAutenticacao(false,
-                    "Credenciais inválidas. Verifique o email e a palavra-passe."));
+    /** Autentica com o ID token devolvido pelo Google (desativado até configuração do servidor). */
+    public void autenticarGoogle(String idToken) {
+        if (idToken == null || idToken.isEmpty()) {
+            estadoUi.setValue(new EstadoAutenticacao(false, "Não foi possível obter a identidade Google."));
             return;
         }
+        new Thread(() -> {
+            try {
+                Utilizador utilizador = Repositorios.get().loginGoogle(idToken);
+                estadoUi.postValue(utilizador != null
+                        ? new EstadoAutenticacao(true, null)
+                        : new EstadoAutenticacao(false, "Não foi possível autenticar com Google."));
+            } catch (RuntimeException e) {
+                estadoUi.postValue(new EstadoAutenticacao(false,
+                        e.getMessage() != null ? e.getMessage() : "Não foi possível autenticar com Google."));
+            }
+        }).start();
+    }
 
-        Repositorios.get().setCurrentUser(utilizador);
-        estadoUi.setValue(new EstadoAutenticacao(true, null));
+    /** Solicita a recuperação de palavra-passe ao servidor. */
+    public void recuperarPalavraPasse(String email) {
+        if (email == null || email.trim().isEmpty()) {
+            mensagemRecuperacao.setValue("Indique o seu email.");
+            return;
+        }
+        new Thread(() -> {
+            try {
+                Repositorios.get().recuperarPalavraPasse(email.trim());
+                mensagemRecuperacao.postValue("Se o email existir, foi enviado um link de recuperação.");
+            } catch (RuntimeException e) {
+                mensagemRecuperacao.postValue(
+                        e.getMessage() != null ? e.getMessage() : "Não foi possível processar o pedido.");
+            }
+        }).start();
     }
 }

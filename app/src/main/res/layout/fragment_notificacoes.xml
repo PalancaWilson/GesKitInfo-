@@ -57,7 +57,7 @@
             android:layout_width="match_parent"
             android:layout_height="52dp"
             android:layout_marginTop="8dp"
-            android:text="Simular chegada ao ISPTEC (GPS/Wi-Fi)"
+            android:text="Verificar chegada ao ISPTEC (GPS)"
             android:backgroundTint="@color/gk_accent" />
     </LinearLayout>
 </ScrollView>
