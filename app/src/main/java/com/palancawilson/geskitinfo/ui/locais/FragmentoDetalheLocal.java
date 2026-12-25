@@ -1,25 +1,25 @@
 package com.palancawilson.geskitinfo.ui.locais;
 
 import android.os.Bundle;
-import android.view.View;
 import android.text.InputType;
+import android.view.LayoutInflater;
+import android.view.View;
+import android.view.ViewGroup;
 import android.widget.ArrayAdapter;
 import android.widget.EditText;
 import android.widget.LinearLayout;
 import android.widget.Spinner;
 import android.widget.TextView;
 
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
 import androidx.appcompat.app.AlertDialog;
 import androidx.lifecycle.ViewModelProvider;
+import androidx.navigation.fragment.NavHostFragment;
 
 import com.palancawilson.geskitinfo.R;
 import com.palancawilson.geskitinfo.data.model.Local;
 import com.palancawilson.geskitinfo.ui.base.FragmentoBase;
-import android.view.LayoutInflater;
-import android.view.ViewGroup;
-import androidx.annotation.NonNull;
-import androidx.annotation.Nullable;
-import androidx.navigation.fragment.NavHostFragment;
 import com.palancawilson.geskitinfo.viewmodel.locais.EstadoDetalheLocal;
 import com.palancawilson.geskitinfo.viewmodel.locais.ModeloVisaoDetalheLocal;
 
@@ -29,7 +29,6 @@ import com.palancawilson.geskitinfo.viewmodel.locais.ModeloVisaoDetalheLocal;
 public class FragmentoDetalheLocal extends FragmentoBase {
 
     public static final String EXTRA_LOCAL_INDEX = "local_index";
-
     private static final String[] TIPOS = {"GPS", "Wi-Fi"};
 
     private View raiz;
@@ -50,6 +49,7 @@ public class FragmentoDetalheLocal extends FragmentoBase {
 
         modeloVisao = new ViewModelProvider(this).get(ModeloVisaoDetalheLocal.class);
         modeloVisao.obterEstado().observe(getViewLifecycleOwner(), this::apresentar);
+        modeloVisao.obterMensagem().observe(getViewLifecycleOwner(), this::mostrarMensagem);
 
         raiz.findViewById(R.id.btnEditarLocal).setOnClickListener(v -> mostrarEditor());
         raiz.findViewById(R.id.btnExcluirLocal).setOnClickListener(v -> confirmarExclusao());
@@ -57,7 +57,6 @@ public class FragmentoDetalheLocal extends FragmentoBase {
         modeloVisao.carregar((getArguments() != null ? getArguments().getInt(EXTRA_LOCAL_INDEX, -1) : -1));
     }
 
-    /** Desenha o local a partir do estado fornecido pelo ViewModel. */
     private void apresentar(EstadoDetalheLocal estado) {
         if (!estado.encontrado) {
             mostrarMensagem("Local não encontrado.");
@@ -71,7 +70,6 @@ public class FragmentoDetalheLocal extends FragmentoBase {
 
     private void mostrarEditor() {
         if (localAtual == null) return;
-
         LinearLayout caixa = new LinearLayout(requireContext());
         caixa.setOrientation(LinearLayout.VERTICAL);
         int margem = (int) (16 * getResources().getDisplayMetrics().density);
@@ -92,7 +90,7 @@ public class FragmentoDetalheLocal extends FragmentoBase {
                 android.R.layout.simple_spinner_item, TIPOS);
         adaptador.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
         tipo.setAdapter(adaptador);
-        tipo.setSelection(localAtual.tipo.equals("Wi-Fi") ? 1 : 0);
+        tipo.setSelection("Wi-Fi".equals(localAtual.tipo) ? 1 : 0);
         caixa.addView(tipo);
 
         EditText detalhes = new EditText(requireContext());
@@ -105,18 +103,9 @@ public class FragmentoDetalheLocal extends FragmentoBase {
         new AlertDialog.Builder(requireContext())
                 .setTitle("Editar local")
                 .setView(caixa)
-                .setPositiveButton("Guardar", (d, w) -> {
-                    String nomeEscrito = nome.getText().toString().trim();
-                    String tipoEscolhido = tipo.getSelectedItem().toString();
-                    String detalhesEscritos = detalhes.getText().toString().trim();
-                    if (nomeEscrito.isEmpty()) {
-                        mostrarMensagem("O nome do local é obrigatório.");
-                        return;
-                    }
-                    modeloVisao.guardar(nomeEscrito, tipoEscolhido,
-                            detalhesEscritos.isEmpty() ? "—" : detalhesEscritos);
-                    mostrarMensagem("Local atualizado.");
-                })
+                .setPositiveButton("Guardar", (d, w) ->
+                        modeloVisao.guardar(nome.getText().toString(), tipo.getSelectedItem().toString(),
+                                detalhes.getText().toString()))
                 .setNegativeButton("Cancelar", null)
                 .show();
     }

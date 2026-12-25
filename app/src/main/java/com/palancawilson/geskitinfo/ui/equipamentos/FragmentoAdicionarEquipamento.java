@@ -94,8 +94,8 @@ public class FragmentoAdicionarEquipamento extends FragmentoBase {
         campo.setOnClickListener(v -> {
             Calendar calendario = Calendar.getInstance();
             new DatePickerDialog(requireContext(), (view, ano, mes, dia) ->
-                    campo.setText(String.format(Locale.getDefault(),
-                            "%02d/%02d/%04d", dia, mes + 1, ano)),
+                    campo.setText(String.format(Locale.US,
+                            "%04d-%02d-%02d", ano, mes + 1, dia)),
                     calendario.get(Calendar.YEAR), calendario.get(Calendar.MONTH),
                     calendario.get(Calendar.DAY_OF_MONTH)).show();
         });

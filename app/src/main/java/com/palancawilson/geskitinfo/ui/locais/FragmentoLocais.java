@@ -1,7 +1,6 @@
 package com.palancawilson.geskitinfo.ui.locais;
 
 import android.os.Bundle;
-import android.widget.Toast;
 import android.text.InputType;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -11,26 +10,24 @@ import android.widget.EditText;
 import android.widget.LinearLayout;
 import android.widget.Spinner;
 import android.widget.TextView;
+import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AlertDialog;
 import androidx.fragment.app.Fragment;
-import androidx.navigation.fragment.NavHostFragment;
 import androidx.lifecycle.ViewModelProvider;
+import androidx.navigation.fragment.NavHostFragment;
 
 import com.palancawilson.geskitinfo.R;
 import com.palancawilson.geskitinfo.data.model.Local;
 import com.palancawilson.geskitinfo.viewmodel.locais.EstadoLocais;
 import com.palancawilson.geskitinfo.viewmodel.locais.ModeloVisaoLocais;
 
-/**
- * Gestão de locais usados nos lembretes de devolução.
- */
+/** Gestão de locais usados nos lembretes de devolução. */
 public class FragmentoLocais extends Fragment {
 
     private static final String[] TIPOS = {"GPS", "Wi-Fi"};
-
     private View raiz;
     private ModeloVisaoLocais modeloVisao;
 
@@ -50,32 +47,25 @@ public class FragmentoLocais extends Fragment {
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         this.raiz = view;
         super.onViewCreated(view, savedInstanceState);
-
         modeloVisao = new ViewModelProvider(this).get(ModeloVisaoLocais.class);
-
         raiz.findViewById(R.id.btnAddLocal).setOnClickListener(v -> mostrarEditor(null, -1));
-
         modeloVisao.obterEstado().observe(getViewLifecycleOwner(), this::apresentar);
+        modeloVisao.obterMensagem().observe(getViewLifecycleOwner(), m -> { if (m != null) Toast.makeText(getContext(), m, Toast.LENGTH_SHORT).show(); });
     }
 
-    /** Desenha a lista de locais a partir do estado fornecido pelo ViewModel. */
     private void apresentar(EstadoLocais estado) {
         View view = getView();
         if (view == null) return;
-
         LinearLayout lista = raiz.findViewById(R.id.listLocais);
         lista.removeAllViews();
         if (estado.locais.isEmpty()) {
-            lista.addView(criarCartao("Sem locais registados.",
-                    "Adicione locais para activar lembretes."));
+            lista.addView(criarCartao("Sem locais registados.", "Adicione locais para activar lembretes."));
             return;
         }
-
         for (int i = 0; i < estado.locais.size(); i++) {
             Local local = estado.locais.get(i);
             final int indice = i;
-            String corpo = "Tipo: " + local.tipo + " • " + local.detalhes
-                    + "\nCriado por: " + local.criador;
+            String corpo = "Tipo: " + local.tipo + " · " + local.detalhes + "\nCriado por: " + local.criador;
             TextView cartao = criarCartao(local.nome, corpo);
             cartao.setOnClickListener(v -> abrirDetalhe(indice));
             lista.addView(cartao);
@@ -85,7 +75,7 @@ public class FragmentoLocais extends Fragment {
     private void abrirDetalhe(int indice) {
         Bundle b = new Bundle();
         b.putInt("location_index", indice);
-        androidx.navigation.fragment.NavHostFragment.findNavController(this).navigate(R.id.action_global_detalhe_local, b);
+        NavHostFragment.findNavController(this).navigate(R.id.action_global_detalhe_local, b);
     }
 
     private void mostrarEditor(@Nullable Local existente, int indice) {
@@ -104,8 +94,7 @@ public class FragmentoLocais extends Fragment {
         caixa.addView(rotuloTipo);
 
         Spinner tipo = new Spinner(requireContext());
-        ArrayAdapter<String> adaptador = new ArrayAdapter<>(requireContext(),
-                android.R.layout.simple_spinner_item, TIPOS);
+        ArrayAdapter<String> adaptador = new ArrayAdapter<>(requireContext(), android.R.layout.simple_spinner_item, TIPOS);
         adaptador.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
         tipo.setAdapter(adaptador);
         caixa.addView(tipo);
@@ -118,36 +107,18 @@ public class FragmentoLocais extends Fragment {
 
         if (existente != null) {
             nome.setText(existente.nome);
-            tipo.setSelection(existente.tipo.equals("Wi-Fi") ? 1 : 0);
+            tipo.setSelection("Wi-Fi".equals(existente.tipo) ? 1 : 0);
             detalhes.setText(existente.detalhes);
         }
 
-                AlertDialog.Builder construtor = new AlertDialog.Builder(requireContext())
+        AlertDialog.Builder construtor = new AlertDialog.Builder(requireContext())
                 .setTitle(existente == null ? "Adicionar local" : "Editar local")
                 .setView(caixa)
-                .setPositiveButton("Guardar", (d, w) -> {
-                    String nomeEscrito = nome.getText().toString().trim();
-                    String tipoEscolhido = tipo.getSelectedItem().toString();
-                    String detalhesEscritos = detalhes.getText().toString().trim();
-                    if (nomeEscrito.isEmpty()) {
-                        avisar("O nome do local ? obrigat?rio.");
-                        return;
-                    }
-                    String autor = modeloVisao.obterNomeUtilizadorAtual();
-                    Local local = new Local(nomeEscrito, tipoEscolhido,
-                            detalhesEscritos.isEmpty() ? "-" : detalhesEscritos, autor);
-                    modeloVisao.guardar(indice, local, autor);
-                    Bundle b = new Bundle();
-                    b.putString("local_message", "Local de devolu??o atualizado.");
-                    androidx.navigation.fragment.NavHostFragment.findNavController(this).navigate(R.id.action_global_local_atualizado, b);
-                })
+                .setPositiveButton("Guardar", (d, w) -> modeloVisao.guardar(indice,
+                        nome.getText().toString(), tipo.getSelectedItem().toString(), detalhes.getText().toString()))
                 .setNegativeButton("Cancelar", null);
-
         if (existente != null) {
-            construtor.setNeutralButton("Excluir", (d, w) -> {
-                modeloVisao.excluir(indice);
-                avisar("Local excluído.");
-            });
+            construtor.setNeutralButton("Excluir", (d, w) -> modeloVisao.excluir(indice));
         }
         construtor.show();
     }
@@ -172,9 +143,5 @@ public class FragmentoLocais extends Fragment {
         parametros.bottomMargin = (int) (10 * getResources().getDisplayMetrics().density);
         texto.setLayoutParams(parametros);
         return texto;
-    }
-
-    private void avisar(String mensagem) {
-        android.widget.Toast.makeText(requireContext(), mensagem, android.widget.Toast.LENGTH_SHORT).show();
     }
 }

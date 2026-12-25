@@ -45,7 +45,6 @@ public class FragmentoPerfil extends Fragment {
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         this.raiz = view;
-
         modeloVisao = new ViewModelProvider(this).get(ModeloVisaoPerfil.class);
 
         raiz.findViewById(R.id.rowEditPerfil).setOnClickListener(v -> editarPerfil());
@@ -71,16 +70,13 @@ public class FragmentoPerfil extends Fragment {
         modeloVisao.obterEstado().observe(getViewLifecycleOwner(), this::apresentar);
     }
 
-    /** Desenha o perfil a partir do estado fornecido pelo ViewModel. */
     private void apresentar(EstadoPerfil estado) {
         View view = getView();
         if (view == null || !estado.temUtilizador) return;
-
         ((TextView) raiz.findViewById(R.id.tvAvatar)).setText(estado.iniciais);
         ((TextView) raiz.findViewById(R.id.tvProfileName)).setText(estado.nome);
         ((TextView) raiz.findViewById(R.id.tvProfileEmail)).setText(estado.email);
         ((TextView) raiz.findViewById(R.id.tvProfileRole)).setText(estado.textoPapel);
-
         ((TextView) raiz.findViewById(R.id.tvStatPedidos)).setText(String.valueOf(estado.totalPedidos));
         ((TextView) raiz.findViewById(R.id.tvStatPendentes)).setText(String.valueOf(estado.totalPendentes));
         ((TextView) raiz.findViewById(R.id.tvStatDevolvidos)).setText(String.valueOf(estado.totalDevolvidos));
@@ -106,10 +102,7 @@ public class FragmentoPerfil extends Fragment {
         adaptador.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
         seletor.setAdapter(adaptador);
         for (int i = 0; i < adaptador.getCount(); i++) {
-            if (adaptador.getItem(i).equalsIgnoreCase(estado.departamento)) {
-                seletor.setSelection(i);
-                break;
-            }
+            if (adaptador.getItem(i).equalsIgnoreCase(estado.departamento)) { seletor.setSelection(i); break; }
         }
         painel.addView(seletor);
 
@@ -118,18 +111,21 @@ public class FragmentoPerfil extends Fragment {
                 .setView(painel)
                 .setPositiveButton("Guardar", (d, w) -> {
                     String nome = campoNome.getText().toString().trim();
-                    String departamento = seletor.getSelectedItem() != null
-                            ? seletor.getSelectedItem().toString() : "";
+                    String departamento = seletor.getSelectedItem() != null ? seletor.getSelectedItem().toString() : "";
+                    if (nome.length() < 2 || nome.length() > 100) {
+                        Toast.makeText(getContext(), "Nome deve ter entre 2 e 100 caracteres.", Toast.LENGTH_SHORT).show();
+                        return;
+                    }
+                    if (departamento.trim().isEmpty()) {
+                        Toast.makeText(getContext(), "Seleccione um departamento.", Toast.LENGTH_SHORT).show();
+                        return;
+                    }
                     try {
                         boolean ok = modeloVisao.atualizarPerfil(nome, departamento);
-                        Toast.makeText(getContext(),
-                                ok ? "Perfil actualizado." : "Preencha o nome e o departamento.",
-                                Toast.LENGTH_SHORT).show();
+                        Toast.makeText(getContext(), ok ? "Perfil actualizado." : "Dados inválidos.", Toast.LENGTH_SHORT).show();
                         if (ok) modeloVisao.atualizar();
                     } catch (RuntimeException e) {
-                        Toast.makeText(getContext(),
-                                e.getMessage() != null ? e.getMessage() : "Não foi possível actualizar o perfil.",
-                                Toast.LENGTH_SHORT).show();
+                        Toast.makeText(getContext(), e.getMessage() != null ? e.getMessage() : "Não foi possível actualizar o perfil.", Toast.LENGTH_SHORT).show();
                     }
                 })
                 .setNegativeButton("Cancelar", null)
@@ -156,23 +152,27 @@ public class FragmentoPerfil extends Fragment {
                 .setTitle("Alterar palavra-passe")
                 .setView(painel)
                 .setPositiveButton("Guardar", (d, w) -> {
+                    String atual = campoAtual.getText().toString();
+                    String nova = campoNova.getText().toString();
+                    if (atual.isEmpty()) {
+                        Toast.makeText(getContext(), "Indique a palavra-passe atual.", Toast.LENGTH_SHORT).show();
+                        return;
+                    }
+                    if (!ValidacaoCredenciais.palavraPasseForte(nova)) {
+                        Toast.makeText(getContext(), ValidacaoCredenciais.MENSAGEM_PALAVRA_PASSE, Toast.LENGTH_LONG).show();
+                        return;
+                    }
                     try {
-                        boolean aceite = modeloVisao.alterarPalavraPasse(
-                                campoAtual.getText().toString(), campoNova.getText().toString());
+                        boolean aceite = modeloVisao.alterarPalavraPasse(atual, nova);
                         if (!aceite) {
-                            Toast.makeText(getContext(), ValidacaoCredenciais.MENSAGEM_PALAVRA_PASSE,
-                                    Toast.LENGTH_LONG).show();
+                            Toast.makeText(getContext(), ValidacaoCredenciais.MENSAGEM_PALAVRA_PASSE, Toast.LENGTH_LONG).show();
                             return;
                         }
-                        Toast.makeText(getContext(),
-                                "Palavra-passe actualizada. Inicie sessão novamente.",
-                                Toast.LENGTH_SHORT).show();
+                        Toast.makeText(getContext(), "Palavra-passe actualizada. Inicie sessão novamente.", Toast.LENGTH_SHORT).show();
                         modeloVisao.terminarSessao();
                         NavHostFragment.findNavController(this).navigate(R.id.action_global_login);
                     } catch (RuntimeException e) {
-                        Toast.makeText(getContext(),
-                                e.getMessage() != null ? e.getMessage() : "Não foi possível alterar a palavra-passe.",
-                                Toast.LENGTH_SHORT).show();
+                        Toast.makeText(getContext(), e.getMessage() != null ? e.getMessage() : "Não foi possível alterar a palavra-passe.", Toast.LENGTH_SHORT).show();
                     }
                 })
                 .setNegativeButton("Cancelar", null)

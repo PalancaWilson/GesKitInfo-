@@ -13,8 +13,6 @@ import java.util.List;
 
 /**
  * ViewModel do ecrã de Perfil (padrão MVVM).
- *
- * <p>Calcula os dados apresentados e concentra as ações de sessão e de alteração de palavra-passe.</p>
  */
 public class ModeloVisaoPerfil extends ViewModel {
 
@@ -28,12 +26,10 @@ public class ModeloVisaoPerfil extends ViewModel {
         return Repositorios.get().getDepartments();
     }
 
-    /** Recalcula o estado a partir do repositório (chamar em onResume para refletir alterações). */
     public void atualizar() {
         estadoUi.setValue(construirEstado());
     }
 
-    /** Termina a sessão do utilizador atual. */
     public void terminarSessao() {
         Repositorios.get().logout();
     }
@@ -41,8 +37,11 @@ public class ModeloVisaoPerfil extends ViewModel {
     /** Actualiza nome e departamento do utilizador autenticado no servidor. */
     public boolean atualizarPerfil(String nome, String departamento) {
         if (Repositorios.get().getCurrentUser() == null) return false;
-        if (nome == null || nome.trim().isEmpty() || departamento == null || departamento.trim().isEmpty()) return false;
-        return Repositorios.get().atualizarPerfil(nome.trim(), departamento.trim());
+        String nomeLimpo = nome == null ? "" : nome.trim();
+        String departamentoLimpo = departamento == null ? "" : departamento.trim();
+        if (nomeLimpo.length() < 2 || nomeLimpo.length() > 100) return false;
+        if (departamentoLimpo.length() < 2 || departamentoLimpo.length() > 100) return false;
+        return Repositorios.get().atualizarPerfil(nomeLimpo, departamentoLimpo);
     }
 
     /** Altera a palavra-passe no servidor após validar a política de segurança. */

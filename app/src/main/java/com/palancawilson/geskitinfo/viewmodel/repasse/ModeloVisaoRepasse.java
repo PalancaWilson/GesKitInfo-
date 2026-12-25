@@ -73,10 +73,12 @@ public class ModeloVisaoRepasse extends ViewModel {
     public boolean gerarCodigo(String modo, int indiceDestinatario) {
         if (selecionado == null || destinatarios.isEmpty()) return false;
         if (indiceDestinatario < 0 || indiceDestinatario >= destinatarios.size()) return false;
+        String modoNormalizado = modo == null ? "" : modo.trim().toUpperCase(Locale.ROOT);
+        if (!"ONLINE".equals(modoNormalizado) && !"OFFLINE".equals(modoNormalizado)) return false;
 
         destino = destinatarios.get(indiceDestinatario);
         codigoGerado = Repositorios.get().nextForwardingCode();
-        modoGerado = modo;
+        modoGerado = modoNormalizado;
         quandoGerado = agora();
 
         estadoUi.setValue(new EstadoRepasse(Collections.emptyList(), selecionado,

@@ -12,54 +12,63 @@ import java.util.List;
 
 /**
  * ViewModel do ecrã de Locais (padrão MVVM).
- *
- * <p>Expõe a lista de locais e concentra as operações de escrita (guardar/excluir), mantendo
- * a View apenas responsável pelos diálogos e pela apresentação.</p>
  */
 public class ModeloVisaoLocais extends ViewModel {
 
     private final MutableLiveData<EstadoLocais> estadoUi = new MutableLiveData<>();
+    private final MutableLiveData<String> mensagem = new MutableLiveData<>();
 
-    public LiveData<EstadoLocais> obterEstado() {
-        return estadoUi;
-    }
+    public LiveData<EstadoLocais> obterEstado() { return estadoUi; }
+    public LiveData<String> obterMensagem() { return mensagem; }
 
-    /** Recalcula o estado a partir do repositório (chamar em onResume para refletir alterações). */
     public void atualizar() {
-        estadoUi.setValue(construirEstado());
+        estadoUi.setValue(new EstadoLocais(Repositorios.get().getLocations()));
     }
 
-    /** Nome do utilizador atual, usado como autor do local (ou "DTI" como valor por omissão). */
     public String obterNomeUtilizadorAtual() {
         Utilizador utilizador = Repositorios.get().getCurrentUser();
         return utilizador != null ? utilizador.nome : "DTI";
     }
 
-    /**
-     * Cria ou atualiza um local e regista uma notificação.
-     *
-     * @param indice índice a substituir, ou valor negativo para adicionar um novo local.
-     */
-    public void guardar(int indice, Local local, String autor) {
-        if (indice < 0) {
+    /** Cria ou atualiza um local e regista uma notificação. */
+    public boolean guardar(int indice, String nome, String tipo, String detalhes) {
+        String nomeLimpo = texto(nome);
+        String tipoLimpo = texto(tipo);
+        String detalhesLimpos = texto(detalhes);
+        if (nomeLimpo.length() < 2 || nomeLimpo.length() > 120) {
+            mensagem.setValue("Nome do local deve ter entre 2 e 120 caracteres.");
+            return false;
+        }
+        if (!"GPS".equalsIgnoreCase(tipoLimpo) && !"Wi-Fi".equalsIgnoreCase(tipoLimpo)) {
+            mensagem.setValue("Tipo de local inválido.");
+            return false;
+        }
+        if (detalhesLimpos.length() > 500) {
+            mensagem.setValue("Detalhes devem ter no máximo 500 caracteres.");
+            return false;
+        }
+        String autor = obterNomeUtilizadorAtual();
+        Local local = new Local(nomeLimpo, "Wi-Fi".equalsIgnoreCase(tipoLimpo) ? "Wi-Fi" : "GPS",
+                detalhesLimpos.isEmpty() ? "-" : detalhesLimpos, autor);
+        List<Local> locais = Repositorios.get().getLocations();
+        if (indice < 0 || indice >= locais.size()) {
             Repositorios.get().saveLocation(-1, local);
-        } else if (indice < Repositorios.get().getLocations().size()) {
+        } else {
             Repositorios.get().saveLocation(indice, local);
         }
-        Repositorios.get().addNotification("Local '" + local.nome + "' guardado por " + autor + ".");
+        Repositorios.get().addNotification("Local '" + nomeLimpo + "' guardado por " + autor + ".");
+        mensagem.setValue("Local guardado.");
         atualizar();
+        return true;
     }
 
-    /** Remove o local no índice indicado, se existir. */
     public void excluir(int indice) {
         if (indice >= 0 && indice < Repositorios.get().getLocations().size()) {
             Repositorios.get().deleteLocation(indice);
+            mensagem.setValue("Local excluído.");
             atualizar();
         }
     }
 
-    private EstadoLocais construirEstado() {
-        List<Local> locais = Repositorios.get().getLocations();
-        return new EstadoLocais(locais);
-    }
+    private String texto(String valor) { return valor == null ? "" : valor.trim(); }
 }
